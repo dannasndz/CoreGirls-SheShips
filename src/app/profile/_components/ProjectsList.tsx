@@ -20,7 +20,7 @@ export default function ProjectsList({ proyectos, own = false }: { proyectos: Pr
             <li key={p.id} className="grid gap-x-5 gap-y-1 sm:grid-cols-[56px_1fr_auto]">
               <span className="text-sm font-semibold text-strong-purple">{p.anio ?? (p.fechaInicio ?? p.fechaPublicacion).slice(0, 4)}</span>
               <div className="min-w-0">
-                <Link href={`/projects?p=${p.id}`} className="font-semibold text-dark-purple hover:text-strong-purple hover:underline">{p.nombre}</Link>
+                <Link href={`/projects/${p.id}`} className="font-semibold text-dark-purple hover:text-strong-purple hover:underline">{p.nombre}</Link>
                 <p className="line-clamp-3 text-sm text-ink-soft">{p.descripcion}</p>
               </div>
               <span><ProjectStatus estado={p.estado} /></span>

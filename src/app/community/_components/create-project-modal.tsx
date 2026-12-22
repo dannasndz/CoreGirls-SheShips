@@ -668,7 +668,7 @@ export function CreateProjectModal({
         </form>
           <aside className="sticky top-0 hidden lg:block">
             <p className="mb-3 text-sm font-semibold text-ink-soft">{t("site.events.preview")}</p>
-            <ProjectCard project={previewProject} />
+            <ProjectCard project={previewProject} preview />
           </aside>
         </div>
       </div>

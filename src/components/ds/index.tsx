@@ -43,8 +43,8 @@ export function Card({ children, className }: { children: ReactNode; className?:
 export function Tag({ children, tone = "lilac" }: { children: ReactNode; tone?: "lilac" | "ok" | "danger" | "neutral" }) {
   const tones = {
     lilac: "bg-lilac text-strong-purple",
-    ok: "border border-ok text-ok",
-    danger: "border border-danger text-danger",
+    ok: "border border-ok bg-white text-ok",
+    danger: "border border-danger bg-white text-danger",
     neutral: "bg-line text-dark-purple",
   };
   return (

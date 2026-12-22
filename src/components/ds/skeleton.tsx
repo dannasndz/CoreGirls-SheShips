@@ -114,21 +114,27 @@ export function GroupCardsSkeleton() {
   );
 }
 
-export function EventDetailSkeleton() {
+export function DetailSkeleton() {
   return (
-    <main className="min-h-[80vh] bg-cream py-8 sm:py-10">
-      <Container>
-        <Loading>
-          <Skeleton className="mb-6 h-5 w-36" />
-          <div className="grid items-start gap-8 lg:grid-cols-[1fr_400px]">
-            <div className="min-w-0"><Skeleton className="aspect-[16/8] rounded-[20px]" /><Skeleton className="mt-6 h-9 w-3/4" /><Lines n={4} className="mt-5" /></div>
-            <Card>
-              <div className="space-y-4">{times(4, (i) => <div key={i} className="flex gap-3"><Skeleton className="h-5 w-5" /><Skeleton className="h-5 w-3/5" /></div>)}</div>
-              <Skeleton className="mt-6 h-2 rounded-full" /><Skeleton className="mt-3 h-4 w-1/2" /><Skeleton className="mt-6 h-11 rounded-full" />
-            </Card>
-          </div>
-        </Loading>
-      </Container>
+    <main className="min-h-[80vh] bg-cream pb-14">
+      <Loading>
+        <div className="bg-dark-purple pb-24 pt-4 sm:pb-28">
+          <Container>
+            <Skeleton className="my-3 h-5 w-36 opacity-25" />
+            <div className="mt-4 grid items-center gap-8 lg:grid-cols-[1fr_440px] lg:gap-14">
+              <div><Skeleton className="h-6 w-24 opacity-25" /><Skeleton className="mt-4 h-10 w-4/5 opacity-25" /><Skeleton className="mt-4 h-6 w-1/2 opacity-25" /></div>
+              <Skeleton className="aspect-[16/9] rounded-[20px] opacity-25 lg:aspect-[16/10]" />
+            </div>
+          </Container>
+        </div>
+        <Container className="relative -mt-16 grid items-start gap-6 lg:grid-cols-[1fr_400px]">
+          <Card className="lg:order-2">
+            <Skeleton className="h-6 w-4/5" /><Skeleton className="mt-3 h-4 w-1/2" /><Skeleton className="mt-5 h-11 rounded-full" />
+            <div className="mt-8 space-y-4">{times(4, (i) => <div key={i} className="flex items-center gap-3"><Skeleton className="h-10 w-10 rounded-xl" /><Skeleton className="h-5 w-3/5" /></div>)}</div>
+          </Card>
+          <Card className="min-w-0 sm:p-8"><Skeleton className="h-7 w-48" /><Lines n={4} className="mt-5" /><Skeleton className="mt-10 h-7 w-36" /><Skeleton className="mt-4 h-12 w-12 rounded-full" /></Card>
+        </Container>
+      </Loading>
     </main>
   );
 }

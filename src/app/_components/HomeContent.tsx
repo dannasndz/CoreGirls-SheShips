@@ -107,9 +107,7 @@ export default function HomeContent() {
             : projects.length === 0 ? <Notice>{t("site.home.projectsEmpty")}</Notice> : (
             <div className="grid gap-6 sm:grid-cols-2">
               {projects.map((p) => (
-                <ProjectCard key={p.id} project={p} action={
-                  <Link href={`/projects?p=${p.id}`} aria-label={`${t("site.projects.see")}: ${p.nombre}`} className={button("primary")}>{t("site.projects.see")}</Link>
-                } />
+                <ProjectCard key={p.id} project={p} />
               ))}
             </div>
           )}

@@ -6,7 +6,7 @@ import { FileText, Upload } from "lucide-react";
 import { button } from "@/components/ds";
 import { DOCUMENT_MAX_BYTES, DOCUMENT_TYPES } from "@/lib/account";
 import { api } from "@/lib/api-client";
-import { uploadFile } from "@/lib/blob-upload";
+import { uploadDocument } from "@/lib/blob-upload";
 import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -31,7 +31,7 @@ export function DocumentUpload({ onDone }: { onDone: () => void }) {
     setSending(true);
     setError("");
     try {
-      const fileUrl = await uploadFile(file, { userId: session.user.id, category: "documents" });
+      const fileUrl = await uploadDocument(file, session.user.id);
       const res = await api("/api/account/document", "POST", { fileUrl });
       if (!res.ok) throw new Error(res.error ?? "document");
       onDone();

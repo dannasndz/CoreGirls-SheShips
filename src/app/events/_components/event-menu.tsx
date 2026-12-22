@@ -34,17 +34,17 @@ export function EventMenu({
   }, [open]);
 
   const item =
-    "flex w-full items-center gap-2 px-3 py-2 text-sm text-left transition hover:bg-light-pink/30";
+    "flex w-full items-center gap-2 px-3 py-2 text-sm text-left text-dark-purple transition hover:bg-light-pink/30";
 
   return (
     <div className="relative shrink-0" ref={ref}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="p-2.5 rounded-full text-strong-purple hover:text-girly-purple hover:bg-light-pink/30 transition"
+        className="rounded-full p-2.5 text-cream transition hover:bg-cream/10"
         aria-label={t("post.options")}
       >
-        <MoreHorizontal size={16} />
+        <MoreHorizontal size={22} />
       </button>
       {open && (
         <div className="absolute right-0 mt-1 z-30 w-44 rounded-xl border border-line bg-white shadow-lg overflow-hidden">
@@ -62,7 +62,7 @@ export function EventMenu({
           <button
             type="button"
             className={`${item} ${
-              event.estado === "CANCELADO" ? "text-green-600" : "text-cute-orange"
+              event.estado === "CANCELADO" ? "text-green-600!" : "text-cute-orange!"
             }`}
             disabled={cancelling}
             onClick={() => {
@@ -84,7 +84,7 @@ export function EventMenu({
           </button>
           <button
             type="button"
-            className={`${item} text-red-600`}
+            className={`${item} text-red-600!`}
             onClick={() => {
               setOpen(false);
               onDelete(event.id);

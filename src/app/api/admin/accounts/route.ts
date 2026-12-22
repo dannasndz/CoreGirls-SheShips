@@ -16,7 +16,7 @@ export const GET = route("GET /api/admin/accounts", async (req: NextRequest) => 
       select: {
         id: true, username: true, fullName: true, email: true, avatarUrl: true, userType: true, campus: true, carrera: true, semestre: true,
         sector: true, areaSTEM: true, ocupacion: true, fechaEgreso: true, accountStatus: true, rejectionReason: true, createdAt: true,
-        documentos: { select: { id: true, tipo: true, fileUrl: true, fileType: true, uploadedAt: true }, orderBy: { uploadedAt: "desc" } },
+        documentos: { select: { id: true, tipo: true, fileType: true, uploadedAt: true }, orderBy: { uploadedAt: "desc" } },
       },
       orderBy: { createdAt: status === "PENDING" ? "asc" : "desc" },
     }),

@@ -8,9 +8,9 @@ export async function middleware(req: NextRequest) {
 
   const isProtected = protectedPaths.some((path) => pathname.startsWith(path));
 
-  // Allow GET on forum posts and groups without auth
+  // Los eventos y la lista de grupos se pueden leer sin cuenta; las publicaciones del foro no.
   if (
-    (pathname.startsWith("/api/forum") || pathname.startsWith("/api/groups") || pathname.startsWith("/api/events")) &&
+    (pathname.startsWith("/api/groups") || pathname.startsWith("/api/events")) &&
     req.method === "GET"
   ) {
     return NextResponse.next();

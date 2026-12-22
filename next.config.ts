@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Enlaces compartidos antes de que cada proyecto tuviera su propia página.
+  redirects: async () => [
+    { source: "/projects", has: [{ type: "query", key: "p", value: "(?<id>[\\w-]+)" }], destination: "/projects/:id", permanent: false },
+  ],
   images: {
     remotePatterns: [
       {

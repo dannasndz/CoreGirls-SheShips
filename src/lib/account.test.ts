@@ -11,8 +11,9 @@ describe("safeNext", () => {
 });
 
 describe("isOwnDocumentUrl", () => {
-  const base = "https://abc.public.blob.vercel-storage.com/users/u1/documents/constancia-x1.pdf";
+  const base = "https://abc.private.blob.vercel-storage.com/users/u1/documents/constancia-x1.pdf";
   it("acepta un documento propio", () => expect(isOwnDocumentUrl(base, "u1")).toBe(true));
+  it("rechaza uno guardado en el almacén público", () => expect(isOwnDocumentUrl(base.replace("private", "public"), "u1")).toBe(false));
   it("rechaza el de otra usuaria", () => expect(isOwnDocumentUrl(base, "u2")).toBe(false));
   it("rechaza otra categoría", () =>
     expect(isOwnDocumentUrl(base.replace("documents", "images"), "u1")).toBe(false));

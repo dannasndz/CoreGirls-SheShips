@@ -24,12 +24,16 @@ export function safeNext(value: string | null | undefined, fallback = "/communit
   return value;
 }
 
-/** Solo acepta documentos que la propia usuaria subió a nuestro almacenamiento. */
+export function isPrivateBlob(url: string) {
+  return new URL(url).hostname.endsWith(".private.blob.vercel-storage.com");
+}
+
+/** Solo acepta constancias que la propia usuaria subió al almacén privado. */
 export function isOwnDocumentUrl(value: unknown, userId: string): value is string {
   if (typeof value !== "string") return false;
   try {
     const url = new URL(value);
-    if (url.protocol !== "https:" || !url.hostname.endsWith(".blob.vercel-storage.com")) return false;
+    if (url.protocol !== "https:" || !isPrivateBlob(value)) return false;
     const path = parseBlobPathname(decodeURIComponent(url.pathname.slice(1)), userId);
     return path?.category === "documents";
   } catch {

@@ -10,7 +10,9 @@ import {
   validateProjectInput,
 } from "@/lib/projects-validation";
 import {
+  presentProject,
   projectInclude,
+  projectQuery,
   solicitudInclude,
 } from "@/lib/projects-api";
 
@@ -22,28 +24,10 @@ export async function GET() {
     const userId = session?.user?.id ?? "";
     const projects = await prisma.proyecto.findMany({
       orderBy: { fechaPublicacion: "desc" },
-      include: {
-        ...projectInclude,
-        interesadas: { where: { userId }, select: { id: true } },
-        solicitudes: solicitudInclude,
-      },
+      include: projectQuery(userId),
     });
 
-    const data = projects.map(({ interesadas, solicitudes, ...project }) => {
-      const isEncargada = project.encargadas.some((e) => e.id === userId);
-      const mine = solicitudes.find((s) => s.userId === userId) ?? null;
-      return {
-        ...project,
-        // Sin sesión se muestra el nombre de usuario, no el nombre completo.
-        encargadas: userId
-          ? project.encargadas
-          : project.encargadas.map(({ id, username, avatarUrl }) => ({ id, username, avatarUrl })),
-        interestedByMe: interesadas.length > 0,
-        acceptedCount: solicitudes.filter((s) => s.estado === "aceptada").length,
-        mySolicitud: mine ? { id: mine.id, estado: mine.estado } : null,
-        solicitudes: isEncargada ? solicitudes : [],
-      };
-    });
+    const data = projects.map((p) => presentProject(p, userId));
 
     return NextResponse.json({ data, error: null });
   } catch (err) {

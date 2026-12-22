@@ -16,7 +16,7 @@ interface Account {
   id: string; username: string; fullName: string; email: string; avatarUrl: string | null; userType: string;
   campus: string | null; carrera: string | null; semestre: number | null; sector: string | null; areaSTEM: string | null;
   ocupacion: string | null; rejectionReason: string | null; createdAt: string;
-  documentos: { id: string; fileUrl: string; fileType: string; uploadedAt: string }[];
+  documentos: { id: string; fileType: string; uploadedAt: string }[];
 }
 
 const TABS = [["PENDING", "pending"], ["VERIFIED", "verified"], ["REJECTED", "rejected"]] as const;
@@ -131,7 +131,7 @@ export default function AdminAccountsPage() {
               {doc ? (
                 <>
                   <p className="mt-2 text-sm text-ink-soft">{doc.fileType.toUpperCase()}, {formatDate(doc.uploadedAt)}</p>
-                  <a href={doc.fileUrl} target="_blank" rel="noopener noreferrer" className={button("ghost", "mt-1")}>{t("site.admin.openDoc")}</a>
+                  <a href={`/api/admin/documents/${doc.id}`} target="_blank" rel="noopener noreferrer" className={button("ghost", "mt-1")}>{t("site.admin.openDoc")}</a>
                 </>
               ) : <p className="mt-2 text-ink-soft">{t("site.admin.noDoc")}</p>}
             </div>

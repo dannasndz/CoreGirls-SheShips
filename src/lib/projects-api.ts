@@ -26,6 +26,30 @@ export const solicitudInclude = {
   orderBy: { createdAt: "desc" as const },
 };
 
+/** Lo que necesita la consulta de un proyecto para presentarProyecto(). */
+export const projectQuery = (userId: string) => ({
+  ...projectInclude,
+  interesadas: { where: { userId }, select: { id: true } },
+  solicitudes: solicitudInclude,
+});
+
+type Persona = { id: string; username: string; avatarUrl: string | null };
+
+/** Lo que cada quien puede ver: las solicitudes son de las encargadas y los nombres completos piden sesión. */
+export function presentProject<
+  P extends { encargadas: Persona[]; interesadas: unknown[]; solicitudes: { id: string; estado: string; userId: string }[] },
+>({ interesadas, solicitudes, ...project }: P, userId: string) {
+  const mine = solicitudes.find((s) => s.userId === userId);
+  return {
+    ...project,
+    encargadas: userId ? project.encargadas : project.encargadas.map(({ id, username, avatarUrl }) => ({ id, username, avatarUrl })),
+    interestedByMe: interesadas.length > 0,
+    acceptedCount: solicitudes.filter((s) => s.estado === "aceptada").length,
+    mySolicitud: mine ? { id: mine.id, estado: mine.estado } : null,
+    solicitudes: project.encargadas.some((e) => e.id === userId) ? solicitudes : [],
+  };
+}
+
 export async function loadProjectEncargadaIds(id: string) {
   const project = await prisma.proyecto.findUnique({
     where: { id },

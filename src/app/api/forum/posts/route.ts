@@ -4,39 +4,38 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { currentUserId, fail } from "@/lib/api-server";
 
 export async function GET(req: NextRequest) {
   try {
+    const userId = await currentUserId();
+    if (!userId) return fail("Unauthorized", 401);
+
     const { searchParams } = new URL(req.url);
     const rawLimit = Number(searchParams.get("limit"));
     const limit = Number.isFinite(rawLimit) && rawLimit > 0 ? Math.min(rawLimit, 50) : 20;
     const cursor = searchParams.get("cursor");
 
-    // Run session + posts fetch in parallel to avoid sequential cold-start penalty
-    const [session, posts] = await Promise.all([
-      getServerSession(authOptions),
-      prisma.post.findMany({
-        take: limit + 1,
-        ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-        include: {
-          author: {
-            select: { id: true, username: true, avatarUrl: true, userType: true },
-          },
-          _count: { select: { likes: true, comments: true } },
-          likes: { select: { userId: true } },
+    const posts = await prisma.post.findMany({
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      include: {
+        author: {
+          select: { id: true, username: true, avatarUrl: true, userType: true },
         },
-      }),
-    ]);
+        _count: { select: { likes: true, comments: true } },
+        likes: { where: { userId }, select: { userId: true } },
+      },
+    });
 
     const hasMore = posts.length > limit;
     const pageItems = hasMore ? posts.slice(0, limit) : posts;
     const nextCursor = hasMore ? pageItems[pageItems.length - 1].id : null;
 
-    const userId = session?.user?.id;
     const data = pageItems.map((p) => ({
       ...p,
-      likedByMe: userId ? p.likes.some((l) => l.userId === userId) : false,
+      likedByMe: p.likes.length > 0,
       likes: undefined,
     }));
 

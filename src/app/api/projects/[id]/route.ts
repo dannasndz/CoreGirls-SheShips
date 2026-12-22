@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { currentUserId, fail, ok, route } from "@/lib/api-server";
 import {
   canManageProject,
   normalizeEncargadaIds,
@@ -11,9 +12,15 @@ import {
 } from "@/lib/projects-validation";
 import {
   loadProjectEncargadaIds,
-  projectInclude,
-  solicitudInclude,
+  presentProject,
+  projectQuery,
 } from "@/lib/projects-api";
+
+export const GET = route("GET /api/projects/[id]", async (_req: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+  const [{ id }, userId] = [await params, (await currentUserId()) ?? ""];
+  const project = await prisma.proyecto.findUnique({ where: { id }, include: projectQuery(userId) });
+  return project ? ok(presentProject(project, userId)) : fail("Project not found", 404);
+});
 
 export async function PUT(
   req: NextRequest,
@@ -75,27 +82,10 @@ export async function PUT(
     const updated = await prisma.proyecto.update({
       where: { id },
       data,
-      include: {
-        ...projectInclude,
-        interesadas: { where: { userId: session.user.id }, select: { id: true } },
-        solicitudes: solicitudInclude,
-      },
+      include: projectQuery(session.user.id),
     });
 
-    const { interesadas, solicitudes, ...rest } = updated;
-    const isEncargada = rest.encargadas.some((e) => e.id === session.user.id);
-    const mine = solicitudes.find((s) => s.userId === session.user.id) ?? null;
-
-    return NextResponse.json({
-      data: {
-        ...rest,
-        interestedByMe: interesadas.length > 0,
-        acceptedCount: solicitudes.filter((s) => s.estado === "aceptada").length,
-        mySolicitud: mine ? { id: mine.id, estado: mine.estado } : null,
-        solicitudes: isEncargada ? solicitudes : [],
-      },
-      error: null,
-    });
+    return NextResponse.json({ data: presentProject(updated, session.user.id), error: null });
   } catch (err) {
     console.error("PUT /api/projects/[id] error:", err);
     return NextResponse.json(

@@ -1,7 +1,7 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Tag } from "@/components/ds";
+import Link from "next/link";
+import { button, Tag } from "@/components/ds";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import type { ProjectData } from "@/app/community/_components/helpers";
 import { useI18n } from "@/lib/i18n";
@@ -18,7 +18,16 @@ export function ProjectStatus({ estado }: { estado: string }) {
   );
 }
 
-export function ProjectCard({ project, action }: { project: ProjectData; action?: ReactNode }) {
+const AREA_IMAGES: Record<string, string> = {
+  CIENCIA: "/science-card.png", TECNOLOGIA: "/tech-card.png", INGENIERIA: "/engineer-card.png", MATEMATICAS: "/math-card.png",
+};
+
+/** Primera foto del proyecto o, si no tiene, la ilustración de su área. */
+export function projectImage(project: Pick<ProjectData, "imagenes" | "areasSTEM">) {
+  return project.imagenes[0] ?? AREA_IMAGES[project.areasSTEM[0]] ?? "/science-card.png";
+}
+
+export function ProjectCard({ project, preview = false }: { project: ProjectData; preview?: boolean }) {
   const { t } = useI18n();
   const lead = project.encargadas[0];
   const place = [project.lugar, project.modalidad && t(`projects.modalidades.${project.modalidad}`)].filter(Boolean).join(", ");
@@ -34,7 +43,9 @@ export function ProjectCard({ project, action }: { project: ProjectData; action?
         ) : <span />}
         <ProjectStatus estado={project.estado} />
       </div>
-      <h3 className="mt-3 text-xl font-bold leading-snug text-dark-purple">{project.nombre}</h3>
+      <h3 className="mt-3 text-xl font-bold leading-snug text-dark-purple">
+        {preview ? project.nombre : <Link href={`/projects/${project.id}`} className="hover:text-strong-purple">{project.nombre}</Link>}
+      </h3>
       <p className="mt-2 line-clamp-3 text-dark-purple">{project.descripcion}</p>
       {project.perfilInteresadas && (
         <p className="mt-3 line-clamp-2 text-sm text-ink-soft">{t("site.projects.seeking", { who: project.perfilInteresadas })}</p>
@@ -46,7 +57,9 @@ export function ProjectCard({ project, action }: { project: ProjectData; action?
             ? t("site.projects.spots", { n: project.acceptedCount ?? 0, total: project.cupoMaximo })
             : t("site.projects.noLimit")}
         </span>
-        {action}
+        {!preview && (
+          <Link href={`/projects/${project.id}`} aria-label={`${t("site.projects.see")}: ${project.nombre}`} className={button("secondary")}>{t("site.projects.see")}</Link>
+        )}
       </div>
     </article>
   );

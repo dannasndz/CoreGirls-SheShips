@@ -1,1 +1,1 @@
-export { EventDetailSkeleton as default } from "@/components/ds/skeleton";
+export { DetailSkeleton as default } from "@/components/ds/skeleton";

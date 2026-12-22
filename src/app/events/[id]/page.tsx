@@ -3,10 +3,9 @@
 import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import Image from "next/image";
-import Link from "next/link";
-import { ArrowLeft, CalendarDays, CheckCircle2, Clock, ExternalLink, MapPin, Users, Video } from "lucide-react";
-import { button, Card, Container } from "@/components/ds";
+import { CalendarDays, CheckCircle2, Clock, ExternalLink, MapPin, Users, Video } from "lucide-react";
+import { button, Tag } from "@/components/ds";
+import { DetailPage, DetailSection, Facts, Spots } from "@/components/detail-page";
 import { eventImage, modalityKey, spotsLeft } from "@/components/event-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { NotFoundView } from "@/components/not-found-view";
@@ -15,7 +14,7 @@ import { UserAvatar, type AvatarUser } from "@/app/community/_components/user-av
 import { formatEventDate, type EventData } from "@/app/community/_components/helpers";
 import { api } from "@/lib/api-client";
 import { isCancelled, isPast } from "@/lib/events-filter";
-import { EventDetailSkeleton } from "@/components/ds/skeleton";
+import { DetailSkeleton } from "@/components/ds/skeleton";
 import { LoadError } from "@/components/load-error";
 import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
@@ -47,19 +46,14 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const { attend, busyId } = useAttend(load);
 
   if (problem === "missing") return <NotFoundView title={t("site.events.notFound")} />;
-  if (!event) return problem ? <LoadError page onRetry={() => { setProblem(null); load(); }} /> : <EventDetailSkeleton />;
+  if (!event) return problem ? <LoadError page onRetry={() => { setProblem(null); load(); }} /> : <DetailSkeleton />;
 
-  const image = eventImage(event);
   const left = spotsLeft(event);
   const n = event._count.attendees;
   const mine = session?.user?.id === event.createdBy.id;
   const closed = isCancelled(event) ? t("site.events.isCancelled") : isPast(event) ? t("site.events.isPast") : null;
-  const facts = [
-    { Icon: CalendarDays, text: formatEventDate(event.date, locale) },
-    { Icon: Clock, text: event.hour },
-    { Icon: MapPin, text: event.location || (event.modality === "remote" ? t("site.events.linkAfter") : "") },
-    { Icon: Users, text: t(modalityKey(event.modality)) },
-  ].filter((f) => f.text);
+  const place = event.location || (event.modality === "remote" && !event.meetingLink ? t("site.events.linkAfter") : "");
+  const [day, month] = [Number(event.date.slice(8, 10)), new Date(`${event.date.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { month: "short" })];
 
   const change = async (method: "POST" | "DELETE") => {
     setBusy(true);
@@ -72,93 +66,84 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   };
 
   return (
-    <main className="min-h-[80vh] bg-cream py-8 sm:py-10">
-      <Container>
-        <div className="mb-4 flex items-center justify-between">
-          <Link href="/events" className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-strong-purple hover:underline">
-            <ArrowLeft size={16} aria-hidden /> {t("site.events.back")}
-          </Link>
-          {mine && <EventMenu event={event} onEdit={() => setEditing(true)} onCancel={() => change("POST")} onDelete={() => setConfirming(true)} cancelling={busy} />}
-        </div>
-
-        <div className="grid items-start gap-8 lg:grid-cols-[1fr_400px] lg:grid-rows-[auto_1fr]">
-          <article className="min-w-0">
-            <div className="relative aspect-[16/8] overflow-hidden rounded-[20px] bg-lilac">
-              <Image src={image} alt="" fill priority unoptimized={image.startsWith("http")} sizes="(min-width: 1024px) 800px, 100vw"
-                className={cn("object-cover", !event.imageUrl && "object-[50%_32%]")} />
-            </div>
-            <h1 className="mt-6 text-3xl font-bold text-dark-purple sm:text-4xl">{event.title}</h1>
-            <p className="mt-3 whitespace-pre-line break-words text-lg text-dark-purple">{event.description}</p>
-            {event.externalLink && (
-              <a href={event.externalLink} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-2 font-semibold text-strong-purple hover:underline">
-                {t("site.events.moreInfo")} <ExternalLink size={16} aria-hidden />
-              </a>
+    <>
+      <DetailPage
+        back={{ href: "/events", label: t("site.events.back") }}
+        menu={mine && <EventMenu event={event} onEdit={() => setEditing(true)} onCancel={() => change("POST")} onDelete={() => setConfirming(true)} cancelling={busy} />}
+        tile={
+          <div className="shrink-0 rounded-[20px] bg-cream px-4 py-3 text-center text-dark-purple sm:px-6 sm:py-4" aria-hidden>
+            <p className="font-heading text-4xl font-bold leading-none sm:text-5xl">{day}</p>
+            <p className="mt-1 font-semibold uppercase text-strong-purple">{month}</p>
+          </div>
+        }
+        tags={<><Tag>{t(modalityKey(event.modality))}</Tag>{isCancelled(event) && <Tag tone="danger">{t("site.events.cancelledTag")}</Tag>}</>}
+        title={event.title}
+        lead={[formatEventDate(event.date, locale), event.hour].filter(Boolean).join(", ")}
+        image={eventImage(event)}
+        imageIsPhoto={Boolean(event.imageUrl)}
+        aside={
+          <>
+            {closed ? <p className={cn("text-lg font-semibold", isCancelled(event) ? "text-danger" : "text-ink-soft")}>{closed}</p> : (
+              <Spots taken={n} total={event.participantsLimit}
+                label={left === null ? t("site.events.open") : left === 0 ? t("site.events.full") : t("site.events.spotsOf", { n: left, total: event.participantsLimit! })} />
             )}
-          </article>
-
-          <Card className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-            <ul className="space-y-3">
-              {facts.map(({ Icon, text }) => (
-                <li key={text} className="flex items-start gap-3 text-dark-purple">
-                  <Icon size={20} className="mt-0.5 shrink-0 text-strong-purple" aria-hidden /> <span className="first-letter:uppercase">{text}</span>
-                </li>
-              ))}
-            </ul>
             {!closed && (
-              <div className="mt-5">
-                {event.participantsLimit != null && (
-                  <div className="mb-2 h-2 overflow-hidden rounded-full bg-lilac" aria-hidden>
-                    <div className="h-full bg-strong-purple" style={{ width: `${Math.min((n / event.participantsLimit) * 100, 100)}%` }} />
-                  </div>
+              <div className="mt-5 space-y-3">
+                {mine ? <p className="rounded-xl bg-lilac p-3 font-semibold text-strong-purple">{t("site.events.yours")}</p>
+                  : event.attendingByMe ? (
+                    <p className="flex items-center gap-2 rounded-xl bg-lilac p-3 font-semibold text-strong-purple"><CheckCircle2 size={20} aria-hidden /> {t("site.events.reserved")}</p>
+                  ) : left !== 0 && (
+                    <button onClick={() => attend(id)} disabled={busyId === id} className={button("primary", "w-full")}>
+                      {session ? t("site.events.signUp") : t("site.events.loginToSignUp")}
+                    </button>
+                  )}
+                {event.meetingLink && (
+                  <a href={event.meetingLink} target="_blank" rel="noopener noreferrer" className={button("primary", "w-full")}><Video size={18} aria-hidden /> {t("site.events.joinLink")}</a>
                 )}
-                <p className={cn("text-sm font-semibold", left === 0 ? "text-ink-soft" : "text-ok")}>
-                  {left === null ? t("site.events.open") : left === 0 ? t("site.events.full") : t("site.events.spotsOf", { n: left, total: event.participantsLimit! })}
-                </p>
+                {event.attendingByMe && (
+                  <button onClick={() => attend(id)} disabled={busyId === id} className={button("secondary", "w-full")}>{t("site.events.cancelSpot")}</button>
+                )}
               </div>
             )}
-            <div className="mt-5 space-y-3">
-              {closed ? <p className={cn("font-semibold", isCancelled(event) ? "text-danger" : "text-ink-soft")}>{closed}</p>
-                : mine ? <p className="font-semibold text-strong-purple">{t("site.events.yours")}</p>
-                : event.attendingByMe ? (
-                  <p className="flex items-center gap-2 rounded-xl bg-lilac p-3 font-semibold text-strong-purple"><CheckCircle2 size={20} aria-hidden /> {t("site.events.reserved")}</p>
-                ) : (
-                  <button onClick={() => attend(id)} disabled={busyId === id || left === 0} className={button("primary", "w-full")}>
-                    {session ? t("site.events.signUp") : t("site.events.loginToSignUp")}
-                  </button>
-                )}
-              {!closed && event.meetingLink && (
-                <a href={event.meetingLink} target="_blank" rel="noopener noreferrer" className={button("primary", "w-full")}><Video size={18} aria-hidden /> {t("site.events.joinLink")}</a>
-              )}
-              {!closed && event.attendingByMe && (
-                <button onClick={() => attend(id)} disabled={busyId === id} className={button("secondary", "w-full")}>{t("site.events.cancelSpot")}</button>
-              )}
+            <hr className="my-6 border-line" />
+            <Facts items={[
+              { Icon: CalendarDays, label: t("site.events.date"), value: formatEventDate(event.date, locale) },
+              { Icon: Clock, label: t("site.events.hour"), value: event.hour },
+              { Icon: MapPin, label: t("site.events.place"), value: place },
+              { Icon: Users, label: t("site.events.modality"), value: t(modalityKey(event.modality)) },
+            ]} />
+          </>
+        }
+      >
+        <DetailSection title={t("site.events.about")}>
+          <p className="whitespace-pre-line break-words text-lg text-dark-purple">{event.description}</p>
+          {event.externalLink && (
+            <a href={event.externalLink} target="_blank" rel="noopener noreferrer" className={button("secondary", "mt-5")}>
+              {t("site.events.moreInfo")} <ExternalLink size={16} aria-hidden />
+            </a>
+          )}
+        </DetailSection>
+        <DetailSection title={t("site.events.organizer")}>
+          <div className="flex items-center gap-3">
+            <UserAvatar user={event.createdBy} size={52} linked={Boolean(session)} />
+            <span className="text-lg font-semibold text-dark-purple">{event.organizerName}</span>
+          </div>
+        </DetailSection>
+        <DetailSection title={n === 1 ? t("site.events.registeredOne") : t("site.events.registeredCount", { n })}>
+          {n === 0 ? <p className="text-ink-soft">{t("site.events.noneYet")}</p>
+            : event.attendees.length === 0 ? <p className="text-ink-soft">{t("site.events.loginToSee")}</p> : (
+            <div className="flex flex-wrap items-center gap-2">
+              {event.attendees.slice(0, 12).map((a) => <UserAvatar key={a.id} user={a.user} size={48} />)}
+              {event.attendees.length > 12 && <span className="font-semibold text-strong-purple">{t("site.events.more", { n: n - 12 })}</span>}
             </div>
-          </Card>
-
-          <section className="min-w-0">
-            <h2 className="text-xl font-bold text-dark-purple">{t("site.events.organizer")}</h2>
-            <div className="mt-3 flex items-center gap-3">
-              <UserAvatar user={event.createdBy} size={48} linked={Boolean(session)} />
-              <span className="font-semibold text-dark-purple">{event.organizerName}</span>
-            </div>
-
-            <h2 className="mt-8 text-xl font-bold text-dark-purple">
-              {n === 1 ? t("site.events.registeredOne") : t("site.events.registeredCount", { n })}
-            </h2>
-            {n === 0 ? <p className="mt-2 text-ink-soft">{t("site.events.noneYet")}</p> : (
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {event.attendees.slice(0, 8).map((a) => <UserAvatar key={a.id} user={a.user} size={44} />)}
-                {event.attendees.length > 8 && <span className="text-sm font-semibold text-strong-purple">{t("site.events.more", { n: n - 8 })}</span>}
-              </div>
-            )}
-          </section>
-        </div>
-      </Container>
+          )}
+        </DetailSection>
+      </DetailPage>
 
       <CreateEventModal open={editing} onClose={() => setEditing(false)} onSaved={load} editEvent={event}
         currentUsername={session?.user?.name ?? ""} currentUserId={session?.user?.id ?? ""} />
       <ConfirmDialog open={confirming} title={t("events.deleteEvent")} message={t("events.confirmDelete")} confirmLabel={t("events.deleteEvent")}
         busy={busy} onConfirm={() => change("DELETE")} onCancel={() => setConfirming(false)} />
-    </main>
+    </>
   );
 }

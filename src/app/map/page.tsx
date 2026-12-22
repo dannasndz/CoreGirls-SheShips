@@ -124,7 +124,7 @@ export default function MapPage() {
                 <ul className="mt-2 space-y-2">
                   {selected.proyectos.map((p) => (
                     <li key={p.id} className="flex items-center justify-between gap-3">
-                      <Link href={`/projects?p=${p.id}`} className="text-dark-purple hover:text-strong-purple hover:underline">{p.nombre}</Link>
+                      <Link href={`/projects/${p.id}`} className="text-dark-purple hover:text-strong-purple hover:underline">{p.nombre}</Link>
                       <ProjectStatus estado={p.estado} />
                     </li>
                   ))}

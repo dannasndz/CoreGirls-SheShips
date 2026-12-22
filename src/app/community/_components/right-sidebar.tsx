@@ -51,7 +51,7 @@ export function RightSidebar({ events, projects }: {
         <ul className="space-y-3">
           {projects?.map((p) => (
             <li key={p.id}>
-              <Link href={`/projects?p=${p.id}`} className="font-semibold text-dark-purple hover:text-strong-purple">{p.nombre}</Link>
+              <Link href={`/projects/${p.id}`} className="font-semibold text-dark-purple hover:text-strong-purple">{p.nombre}</Link>
               {p.cupoMaximo != null && <p className="text-sm text-ink-soft">{t("site.projects.spots", { n: p.acceptedCount, total: p.cupoMaximo })}</p>}
             </li>
           ))}
