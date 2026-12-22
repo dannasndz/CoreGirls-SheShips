@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
-import { AuthShell, AuthTitle } from "@/components/auth-shell";
+import { AuthShell, AuthTitle, useGoBack } from "@/components/auth-shell";
 import { button, Field, inputClass } from "@/components/ds";
 import { PasswordInput } from "@/components/password-input";
 import { safeNext } from "@/lib/account";
@@ -13,6 +13,7 @@ import { useI18n } from "@/lib/i18n";
 function Login() {
   const { t } = useI18n();
   const router = useRouter();
+  const goBack = useGoBack();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const { status } = useSession();
@@ -41,7 +42,7 @@ function Login() {
   };
 
   return (
-    <AuthShell>
+    <AuthShell onBack={goBack}>
       <AuthTitle title={t("site.auth.loginTitle")} />
       {params.get("created") && <p className="mb-5 rounded-xl bg-lilac p-4 font-semibold text-strong-purple">{t("site.auth.loginFirst")}</p>}
       <form onSubmit={submit} className="space-y-5">

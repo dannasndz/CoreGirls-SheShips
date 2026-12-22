@@ -1,166 +1,104 @@
 "use client";
 
 import { useState } from "react";
-import { Award, ExternalLink, Loader2, Trash2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
-import { uploadFile } from "@/lib/blob-upload";
+import { Award, ExternalLink, FileText, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { button, Field, inputClass } from "@/components/ds";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { formatDate } from "./types";
-import type { CertificateItem } from "./types";
+import { DOCUMENT_MAX_BYTES, DOCUMENT_TYPES } from "@/lib/account";
+import { api } from "@/lib/api-client";
+import { uploadFile } from "@/lib/blob-upload";
+import { useI18n } from "@/lib/i18n";
+import { EditSection, iconButton } from "./EditSection";
+import { formatDate, type CertificateItem } from "./types";
 
-const inputBase =
-  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
-
-export default function CertificatesManager({
-  initial,
-  userId,
-}: {
-  initial: CertificateItem[];
-  userId: string;
+export default function CertificatesManager({ items, onItems, userId, startOpen }: {
+  items: CertificateItem[]; onItems: (items: CertificateItem[]) => void; userId: string; startOpen: boolean;
 }) {
   const { t } = useI18n();
-  const [items, setItems] = useState<CertificateItem[]>(initial);
+  const [open, setOpen] = useState(startOpen);
   const [nombre, setNombre] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
 
-  const handleUpload = async (e: React.FormEvent) => {
+  const close = () => { setOpen(false); setNombre(""); setFile(null); setError(""); };
+  const choose = (f: File | undefined) => {
+    if (!f) return;
+    const problem = !DOCUMENT_TYPES.includes(f.type) ? "fileType" : f.size > DOCUMENT_MAX_BYTES ? "fileSize" : "";
+    setError(problem && t(`site.auth.err.${problem}`));
+    setFile(problem ? null : f);
+  };
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!file || !nombre.trim()) return;
+    if (!nombre.trim() || !file) return setError(t("site.profile.edit.certificateMissing"));
     setBusy(true);
     setError("");
     try {
-      const fileUrl = await uploadFile(file, {
-        userId,
-        category: "documents",
-      });
-      const res = await fetch("/api/profile/certificates", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, fileUrl }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || t("profile.uploadError"));
-        return;
-      }
-      setItems((prev) => [data.data, ...prev]);
-      setNombre("");
-      setFile(null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : t("profile.uploadError"));
+      const fileUrl = await uploadFile(file, { userId, category: "documents" });
+      const res = await api<CertificateItem>("/api/profile/certificates", "POST", { nombre, fileUrl });
+      if (!res.ok || !res.data) throw new Error(res.error ?? "certificate");
+      onItems([res.data, ...items]);
+      close();
+    } catch {
+      setError(t("site.auth.err.upload"));
     } finally {
       setBusy(false);
     }
   };
 
-  const confirmDelete = async () => {
-    if (!confirmId) return;
-    setDeleting(true);
-    try {
-      const res = await fetch(`/api/profile/certificates/${confirmId}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
-        setItems((prev) => prev.filter((c) => c.id !== confirmId));
-      }
-    } catch {
-      // ignore
-    } finally {
-      setDeleting(false);
-      setConfirmId(null);
-    }
+  const remove = async () => {
+    setBusy(true);
+    const res = await api(`/api/profile/certificates/${removing}`, "DELETE");
+    if (res.ok) onItems(items.filter((c) => c.id !== removing));
+    setError(res.ok ? "" : t("site.profile.edit.removeError"));
+    setBusy(false);
+    setRemoving(null);
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-line shadow-sm p-5">
-      <h2 className="text-base font-extrabold text-dark-purple font-heading mb-3">
-        {t("profile.certificates")}
-      </h2>
-
-      {items.length > 0 ? (
-        <ul className="space-y-2 mb-4">
+    <EditSection
+      id="certificates" title={t("profile.certificates")} text={t("site.profile.edit.certificatesText")}
+      action={!open && <button type="button" onClick={() => setOpen(true)} className={button("secondary")}><Plus size={18} aria-hidden /> {t("profile.addCertificate")}</button>}
+    >
+      {open && (
+        <form noValidate onSubmit={submit} className="mb-6 space-y-5 rounded-2xl bg-lilac-soft p-4 sm:p-6">
+          <Field id="certificateName" label={t("profile.certificateName")}>
+            <input id="certificateName" value={nombre} onChange={(e) => setNombre(e.target.value)} className={inputClass} />
+          </Field>
+          <label className="flex cursor-pointer items-center gap-4 rounded-xl border-2 border-dashed border-girly-purple bg-white px-4 py-4 transition hover:bg-lilac has-focus-visible:ring-2 has-focus-visible:ring-girly-purple has-focus-visible:ring-offset-2">
+            {file ? <FileText size={24} className="shrink-0 text-strong-purple" aria-hidden /> : <Upload size={24} className="shrink-0 text-strong-purple" aria-hidden />}
+            <span className="min-w-0">
+              <span className="block break-words font-semibold text-dark-purple">{file ? file.name : t("site.auth.docDrop")}</span>
+              <span className="block text-sm text-ink-soft">{t(file ? "site.auth.docChange" : "site.auth.docRules")}</span>
+            </span>
+            <input type="file" accept=".pdf,.jpg,.jpeg,.png" className="sr-only" disabled={busy} onChange={(e) => choose(e.target.files?.[0])} />
+          </label>
+          {error && <p role="alert" className="text-sm font-semibold text-danger">{error}</p>}
+          <div className="flex flex-wrap gap-2">
+            <button type="submit" disabled={busy} className={button("primary")}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />} {t(busy ? "profile.uploading" : "profile.uploadCertificate")}</button>
+            <button type="button" disabled={busy} onClick={close} className={button("ghost")}>{t("profile.cancel")}</button>
+          </div>
+        </form>
+      )}
+      {!open && error && <p role="alert" className="mb-4 text-sm font-semibold text-danger">{error}</p>}
+      {items.length === 0 ? <p className="text-ink-soft">{t("profile.noCertificates")}</p> : (
+        <ul className="divide-y divide-line">
           {items.map((c) => (
-            <li
-              key={c.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-cream/60 px-3 py-2.5"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Award size={16} className="text-cute-orange shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-dark-purple truncate">
-                    {c.nombre}
-                  </p>
-                  <p className="text-[11px] text-dark-purple/40">
-                    {formatDate(c.uploadedAt)}
-                  </p>
-                </div>
+            <li key={c.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <Award size={22} className="shrink-0 text-strong-purple" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-semibold text-dark-purple">{c.nombre}</p>
+                <p className="text-sm text-ink-soft">{formatDate(c.uploadedAt)}</p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <a
-                  href={c.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-girly-purple hover:text-strong-purple"
-                  aria-label={t("profile.viewFile")}
-                >
-                  <ExternalLink size={15} />
-                </a>
-                <button
-                  type="button"
-                  onClick={() => setConfirmId(c.id)}
-                  className="text-red-400 hover:text-red-600"
-                  aria-label={t("profile.delete")}
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
+              <a href={c.fileUrl} target="_blank" rel="noopener noreferrer" className={iconButton} aria-label={`${t("profile.viewFile")}: ${c.nombre}`}><ExternalLink size={18} aria-hidden /></a>
+              <button type="button" onClick={() => setRemoving(c.id)} className={`${iconButton} text-danger`} aria-label={`${t("profile.delete")}: ${c.nombre}`}><Trash2 size={18} aria-hidden /></button>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-sm text-dark-purple/40 mb-4">
-          {t("profile.noCertificates")}
-        </p>
       )}
-
-      <form onSubmit={handleUpload} className="space-y-3 border-t border-line/60 pt-4">
-        <input
-          type="text"
-          value={nombre}
-          onChange={(e) => setNombre(e.target.value)}
-          placeholder={t("profile.certificateName")}
-          className={inputBase}
-          required
-        />
-        <input
-          type="file"
-          accept="application/pdf,image/png,image/jpeg"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="w-full text-xs text-dark-purple/60 file:mr-3 file:px-3 file:py-1.5 file:rounded-full file:border-0 file:bg-girly-purple/10 file:text-girly-purple file:text-xs file:font-semibold hover:file:bg-girly-purple/20"
-          required
-        />
-        {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
-        <button
-          type="submit"
-          disabled={busy}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
-        >
-          {busy && <Loader2 size={14} className="animate-spin" />}
-          {busy ? t("profile.uploading") : t("profile.uploadCertificate")}
-        </button>
-      </form>
-
-      <ConfirmDialog
-        open={confirmId !== null}
-        message={t("profile.confirmDelete")}
-        busy={deleting}
-        onCancel={() => setConfirmId(null)}
-        onConfirm={confirmDelete}
-      />
-    </div>
+      <ConfirmDialog open={removing !== null} message={t("profile.confirmDelete")} busy={busy} onCancel={() => setRemoving(null)} onConfirm={remove} />
+    </EditSection>
   );
 }

@@ -3,13 +3,10 @@
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Loader2, ArrowLeft } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import type { ProfileData } from "../_components/types";
-import EditProfileForm from "../_components/EditProfileForm";
-import CertificatesManager from "../_components/CertificatesManager";
-import PracticesManager from "../_components/PracticesManager";
+import { EditProfile } from "../_components/EditProfile";
 
 export default function EditProfilePage() {
   const { status } = useSession();
@@ -51,37 +48,5 @@ export default function EditProfilePage() {
     );
   }
 
-  return (
-    <div className="min-h-screen bg-cream">
-      <div className="mx-auto max-w-3xl px-6 py-8 space-y-5">
-        <Link
-          href="/profile"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-strong-purple hover:underline"
-        >
-          <ArrowLeft size={16} />
-          {t("profile.backToProfile")}
-        </Link>
-
-        <h1 className="text-4xl font-bold text-dark-purple font-heading">
-          {t("profile.editProfile")}
-        </h1>
-
-        <EditProfileForm
-          profile={profile}
-          onSaved={() => {
-            router.refresh();
-          }}
-        />
-
-        <div id="certificates" className="scroll-mt-24"><CertificatesManager
-          initial={profile.certificados}
-          userId={profile.id}
-        /></div>
-
-        {profile.userType === "ALUMNA" && (
-          <PracticesManager initial={profile.practicas} />
-        )}
-      </div>
-    </div>
-  );
+  return <EditProfile initial={profile} />;
 }

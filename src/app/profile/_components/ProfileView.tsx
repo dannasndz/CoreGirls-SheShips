@@ -6,6 +6,7 @@ import { BookOpen, Briefcase, CalendarDays, GraduationCap, Mail, MapPin, Noteboo
 import { Card, Container, Tag } from "@/components/ds";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { useI18n } from "@/lib/i18n";
+import { ProfileHeadline } from "./ProfileHeadline";
 import { formatDateOnly } from "./types";
 
 export interface ProfileViewData {
@@ -39,8 +40,6 @@ export function ProfileView({ data, own = false, action, children, side }: {
   const { t } = useI18n();
   const campus = data.campus && t(`site.campus.${data.campus}`);
   const area = data.areaSTEM && t(`site.area.${data.areaSTEM}`);
-  const type = t(`site.userType.${data.userType}`);
-  const subtitle = [type, area || data.carrera, campus && `campus ${campus}`].filter(Boolean).join(", ");
   const status = data.accountStatus;
 
   const facts = [
@@ -71,11 +70,8 @@ export function ProfileView({ data, own = false, action, children, side }: {
             <span className="sm:hidden"><UserAvatar user={{ ...data, username: data.fullName || data.username }} size={104} linked={false} /></span>
           </span>
           <div className="min-w-0 flex-1 basis-72 pb-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="break-words text-3xl font-bold text-dark-purple sm:text-4xl">{data.fullName || data.username}</h1>
-              {status && <Tag tone={status === "VERIFIED" ? "ok" : status === "REJECTED" ? "danger" : "lilac"}>{t(`profile.statuses.${status}`)}</Tag>}
-            </div>
-            <p className="mt-1 text-lg text-ink-soft">{subtitle}</p>
+            <h1 className="mb-1 break-words text-3xl font-bold text-dark-purple sm:text-4xl">{data.fullName || data.username}</h1>
+            <ProfileHeadline data={data} status={status} />
           </div>
           {action && <div className="flex flex-wrap gap-2 pb-2">{action}</div>}
         </header>

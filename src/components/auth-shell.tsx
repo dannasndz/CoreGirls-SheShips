@@ -3,14 +3,22 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { LanguageSwitch } from "@/app/_components/Navbar";
-import { starPath } from "@/components/ds";
+import { button, starPath } from "@/components/ds";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 const STEPS = ["type", "general", "uabc", "document"];
 
-export function AuthShell({ step, children }: { step?: number; children: ReactNode }) {
+/** Vuelve a la página anterior; si se entró directo por el enlace, al inicio. */
+export function useGoBack() {
+  const router = useRouter();
+  return () => (window.history.length > 1 ? router.back() : router.push("/home"));
+}
+
+export function AuthShell({ step, onBack, children }: { step?: number; onBack?: () => void; children: ReactNode }) {
   const { t } = useI18n();
   return (
     <main className="grid min-h-screen grid-rows-[auto_1fr] bg-cream lg:grid-rows-none lg:grid-cols-[minmax(360px,1fr)_2fr]">
@@ -41,7 +49,12 @@ export function AuthShell({ step, children }: { step?: number; children: ReactNo
         <p className="hidden max-w-xs text-sm text-lilac lg:block">{t("site.auth.tagline")}</p>
       </aside>
       <div className="flex flex-col px-4 py-8 sm:px-8 lg:px-14 lg:py-10">
-        <div className="hidden justify-end lg:flex"><LanguageSwitch /></div>
+        <div className="flex items-center justify-between">
+          {onBack ? (
+            <button type="button" onClick={onBack} className={button("ghost", "-ml-3 mb-3 px-3 lg:mb-0")}><ArrowLeft size={20} aria-hidden /> {t("site.common.back")}</button>
+          ) : <span />}
+          <div className="hidden lg:block"><LanguageSwitch /></div>
+        </div>
         <div className="mx-auto w-full max-w-[640px] lg:my-auto">{children}</div>
       </div>
     </main>

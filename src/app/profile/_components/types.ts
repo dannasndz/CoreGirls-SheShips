@@ -105,6 +105,12 @@ export interface EventItem {
   estado: string;
 }
 
+/** Hoy en la zona horaria de quien usa la página, como YYYY-MM-DD. */
+export function todayISO() {
+  const d = new Date();
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
+}
+
 // El idioma sale de <html lang>, que I18nProvider mantiene al día.
 function dateLocale() {
   return typeof document !== "undefined" && document.documentElement.lang === "en"

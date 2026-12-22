@@ -18,6 +18,7 @@ function sanitizeStringArray(value: unknown): string[] {
 }
 
 function sanitizeInt(value: unknown): number | null {
+  if (value === null || value === "") return null; // Number(null) es 0
   const n = Number(value);
   return Number.isFinite(n) ? Math.trunc(n) : null;
 }

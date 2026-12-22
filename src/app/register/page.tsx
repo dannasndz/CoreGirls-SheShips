@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, type ComponentProps } from "react";
 import { useRouter } from "next/navigation";
 import { signIn, useSession } from "next-auth/react";
 import Link from "next/link";
-import { ArrowLeft, Check, FlaskConical, GraduationCap, NotebookPen } from "lucide-react";
-import { AuthShell, AuthTitle } from "@/components/auth-shell";
+import { Check, FlaskConical, GraduationCap, NotebookPen } from "lucide-react";
+import { AuthShell, AuthTitle, useGoBack } from "@/components/auth-shell";
 import { DocumentUpload } from "@/components/document-upload";
 import { button, Field, inputClass } from "@/components/ds";
 import { PasswordInput } from "@/components/password-input";
@@ -51,6 +51,7 @@ function validate(f: Form, step: number): Errors {
 export default function RegisterPage() {
   const { t } = useI18n();
   const router = useRouter();
+  const goBack = useGoBack();
   const { status } = useSession();
   const [step, setStep] = useState(0);
   const [form, setForm] = useState(EMPTY);
@@ -129,7 +130,7 @@ export default function RegisterPage() {
   ];
 
   return (
-    <AuthShell step={step}>
+    <AuthShell step={step} onBack={step === 0 ? goBack : step < 3 && !saving ? () => setStep(step - 1) : undefined}>
       <AuthTitle eyebrow={t("site.auth.stepOf", { n: step + 1 })} {...titles[step]} />
 
       {step === 3 ? (
@@ -191,10 +192,7 @@ export default function RegisterPage() {
           )}
 
           {errors.form && <p role="alert" className="font-semibold text-danger">{t(`site.auth.err.${errors.form}`)}</p>}
-          <div className="flex items-center justify-between pt-2">
-            {step > 0 ? (
-              <button type="button" onClick={() => setStep(step - 1)} disabled={saving} className={button("ghost", "px-3")}><ArrowLeft size={18} aria-hidden /> {t("site.common.back")}</button>
-            ) : <span />}
+          <div className="flex justify-end pt-2">
             <button type="submit" disabled={saving} className={button("primary")}>
               {step < 2 ? t("site.common.continue") : saving ? t("site.auth.creating") : t("site.auth.createAccount")}
             </button>

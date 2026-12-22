@@ -1,278 +1,111 @@
 "use client";
 
 import { useState } from "react";
-import { Briefcase, Pencil, Trash2 } from "lucide-react";
-import { useI18n } from "@/lib/i18n";
+import { Briefcase, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
+import { button, Field, inputClass } from "@/components/ds";
 import { ConfirmDialog } from "@/components/confirm-dialog";
-import { formatDateOnly } from "./types";
-import type { PracticeItem } from "./types";
+import { api } from "@/lib/api-client";
+import { useI18n } from "@/lib/i18n";
+import { EditSection, iconButton } from "./EditSection";
+import { formatDateOnly, todayISO, type PracticeItem } from "./types";
 
-const inputBase =
-  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
+const EMPTY = { empresa: "", area: "", fechaInicio: "", fechaFin: "" };
+type Errors = Partial<Record<keyof typeof EMPTY | "form", string>>;
 
-const emptyForm = {
-  empresa: "",
-  area: "",
-  fechaInicio: "",
-  fechaFin: "",
-};
-
-function toDateInput(value: string | null) {
-  return value ? value.slice(0, 10) : "";
-}
-
-function todayISO() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
-    d.getDate()
-  ).padStart(2, "0")}`;
-}
-
-function isFutureDate(value: string) {
-  return value.slice(0, 10) > todayISO();
-}
-
-export default function PracticesManager({
-  initial,
-}: {
-  initial: PracticeItem[];
-}) {
+export default function PracticesManager({ items, onItems }: { items: PracticeItem[]; onItems: (items: PracticeItem[]) => void }) {
   const { t } = useI18n();
-  const today = todayISO();
-  const [items, setItems] = useState<PracticeItem[]>(initial);
-  const [form, setForm] = useState(emptyForm);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editing, setEditing] = useState<string | null>(null); // "new" o el id
+  const [form, setForm] = useState(EMPTY);
+  const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [confirmId, setConfirmId] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const today = todayISO();
 
-  const resetForm = () => {
-    setForm(emptyForm);
-    setEditingId(null);
+  const open = (p?: PracticeItem) => {
+    setErrors({});
+    setEditing(p?.id ?? "new");
+    setForm(p ? { empresa: p.empresa, area: p.area, fechaInicio: p.fechaInicio.slice(0, 10), fechaFin: p.fechaFin?.slice(0, 10) ?? "" } : EMPTY);
   };
 
-  const handleEdit = (p: PracticeItem) => {
-    setEditingId(p.id);
-    setForm({
-      empresa: p.empresa,
-      area: p.area,
-      fechaInicio: toDateInput(p.fechaInicio),
-      fechaFin: toDateInput(p.fechaFin),
-    });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
-
-    if (isFutureDate(form.fechaInicio)) {
-      setError(t("profile.dateInFuture"));
-      return;
-    }
-
-    if (form.fechaFin) {
-      if (isFutureDate(form.fechaFin)) {
-        setError(t("profile.dateInFuture"));
-        return;
-      }
-      if (form.fechaFin < form.fechaInicio) {
-        setError(t("profile.endBeforeStart"));
-        return;
-      }
-    }
-
+    const found: Errors = {};
+    for (const k of ["empresa", "area", "fechaInicio"] as const) if (!form[k].trim()) found[k] = t("site.auth.err.required");
+    for (const k of ["fechaInicio", "fechaFin"] as const) if (form[k] > today) found[k] = t("profile.dateInFuture");
+    if (form.fechaFin && !found.fechaFin && form.fechaFin < form.fechaInicio) found.fechaFin = t("profile.endBeforeStart");
+    setErrors(found);
+    if (Object.keys(found).length) return;
     setBusy(true);
-
-    try {
-      const res = await fetch(
-        editingId ? `/api/profile/practices/${editingId}` : "/api/profile/practices",
-        {
-          method: editingId ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            empresa: form.empresa,
-            area: form.area,
-            fechaInicio: form.fechaInicio,
-            fechaFin: form.fechaFin || null,
-          }),
-        }
-      );
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || t("profile.updateError"));
-        return;
-      }
-      if (editingId) {
-        setItems((prev) => prev.map((p) => (p.id === editingId ? data.data : p)));
-      } else {
-        setItems((prev) => [data.data, ...prev]);
-      }
-      resetForm();
-    } catch {
-      setError(t("profile.updateError"));
-    } finally {
-      setBusy(false);
-    }
+    const isNew = editing === "new";
+    const res = await api<PracticeItem>(`/api/profile/practices${isNew ? "" : `/${editing}`}`, isNew ? "POST" : "PUT", { ...form, fechaFin: form.fechaFin || null });
+    setBusy(false);
+    const saved = res.data;
+    if (!res.ok || !saved) return setErrors({ form: t("site.profile.edit.saveError") });
+    onItems(isNew ? [saved, ...items] : items.map((p) => (p.id === saved.id ? saved : p)));
+    setEditing(null);
   };
 
-  const confirmDelete = async () => {
-    if (!confirmId) return;
-    setDeleting(true);
-    try {
-      const res = await fetch(`/api/profile/practices/${confirmId}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
-        setItems((prev) => prev.filter((p) => p.id !== confirmId));
-        if (editingId === confirmId) resetForm();
-      }
-    } catch {
-      // ignore
-    } finally {
-      setDeleting(false);
-      setConfirmId(null);
+  const remove = async () => {
+    setBusy(true);
+    const res = await api(`/api/profile/practices/${removing}`, "DELETE");
+    if (res.ok) {
+      onItems(items.filter((p) => p.id !== removing));
+      if (editing === removing) setEditing(null);
     }
+    setErrors(res.ok ? {} : { form: t("site.profile.edit.removeError") });
+    setBusy(false);
+    setRemoving(null);
   };
+
+  const field = (key: keyof typeof EMPTY, label: string, type = "text", hint?: string) => (
+    <Field id={`practice-${key}`} label={label} hint={hint} error={errors[key]}>
+      <input
+        id={`practice-${key}`} type={type} value={form[key]} className={inputClass}
+        aria-invalid={Boolean(errors[key])} aria-describedby={`practice-${key}-msg`}
+        onChange={(e) => { setForm({ ...form, [key]: e.target.value }); setErrors({ ...errors, [key]: undefined, form: undefined }); }}
+      />
+    </Field>
+  );
 
   return (
-    <div className="rounded-2xl bg-white border border-line shadow-sm p-5">
-      <h2 className="text-base font-extrabold text-dark-purple font-heading mb-3">
-        {t("profile.practices")}
-      </h2>
-
-      {items.length > 0 ? (
-        <ul className="space-y-2 mb-4">
+    <EditSection
+      id="practices" title={t("profile.practices")} text={t("site.profile.edit.practicesText")}
+      action={!editing && <button type="button" onClick={() => open()} className={button("secondary")}><Plus size={18} aria-hidden /> {t("profile.addPractice")}</button>}
+    >
+      {editing && (
+        <form noValidate onSubmit={submit} className="mb-6 rounded-2xl bg-lilac-soft p-4 sm:p-6">
+          <h3 className="text-lg font-bold text-dark-purple">{t(editing === "new" ? "profile.addPractice" : "profile.editPractice")}</h3>
+          <div className="mt-4 grid gap-5 sm:grid-cols-2">
+            {field("empresa", t("profile.company"))}
+            {field("area", t("profile.area"))}
+            {field("fechaInicio", t("profile.startDate"), "date")}
+            {field("fechaFin", t("profile.endDate"), "date", t("profile.endDateHint"))}
+          </div>
+          {errors.form && <p role="alert" className="mt-4 text-sm font-semibold text-danger">{errors.form}</p>}
+          <div className="mt-5 flex flex-wrap gap-2">
+            <button type="submit" disabled={busy} className={button("primary")}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />} {t(editing === "new" ? "profile.add" : "site.profile.edit.savePractice")}</button>
+            <button type="button" disabled={busy} onClick={() => setEditing(null)} className={button("ghost")}>{t("profile.cancel")}</button>
+          </div>
+        </form>
+      )}
+      {!editing && errors.form && <p role="alert" className="mb-4 text-sm font-semibold text-danger">{errors.form}</p>}
+      {items.length === 0 ? <p className="text-ink-soft">{t("profile.noPractices")}</p> : (
+        <ul className="divide-y divide-line">
           {items.map((p) => (
-            <li
-              key={p.id}
-              className="flex items-start justify-between gap-3 rounded-xl bg-cream/60 px-3 py-2.5"
-            >
-              <div className="flex items-start gap-2.5 min-w-0">
-                <Briefcase size={16} className="text-strong-purple shrink-0 mt-0.5" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-dark-purple truncate">
-                    {p.empresa}
-                  </p>
-                  <p className="text-xs text-dark-purple/50">{p.area}</p>
-                  <p className="text-[11px] text-dark-purple/40 mt-0.5">
-                    {formatDateOnly(p.fechaInicio)}
-                    {" – "}
-                    {p.fechaFin
-                      ? formatDateOnly(p.fechaFin)
-                      : t("profile.inProgress")}
-                  </p>
-                </div>
+            <li key={p.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
+              <Briefcase size={22} className="shrink-0 text-strong-purple" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-semibold text-dark-purple">{p.empresa}</p>
+                <p className="break-words text-dark-purple">{p.area}</p>
+                <p className="text-sm text-ink-soft">{formatDateOnly(p.fechaInicio)} – {p.fechaFin ? formatDateOnly(p.fechaFin) : t("profile.inProgress")}</p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => handleEdit(p)}
-                  className="text-girly-purple hover:text-strong-purple"
-                  aria-label={t("profile.editPractice")}
-                >
-                  <Pencil size={15} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmId(p.id)}
-                  className="text-red-400 hover:text-red-600"
-                  aria-label={t("profile.delete")}
-                >
-                  <Trash2 size={15} />
-                </button>
-              </div>
+              <button type="button" onClick={() => open(p)} className={iconButton} aria-label={`${t("profile.editPractice")}: ${p.empresa}`}><Pencil size={18} aria-hidden /></button>
+              <button type="button" onClick={() => setRemoving(p.id)} className={`${iconButton} text-danger`} aria-label={`${t("profile.delete")}: ${p.empresa}`}><Trash2 size={18} aria-hidden /></button>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-sm text-dark-purple/40 mb-4">
-          {t("profile.noPractices")}
-        </p>
       )}
-
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-3 border-t border-line/60 pt-4"
-      >
-        <p className="text-xs font-semibold text-dark-purple/60">
-          {editingId ? t("profile.editPractice") : t("profile.addPractice")}
-        </p>
-        <input
-          type="text"
-          value={form.empresa}
-          onChange={(e) => setForm({ ...form, empresa: e.target.value })}
-          placeholder={t("profile.company")}
-          className={inputBase}
-          required
-        />
-        <input
-          type="text"
-          value={form.area}
-          onChange={(e) => setForm({ ...form, area: e.target.value })}
-          placeholder={t("profile.area")}
-          className={inputBase}
-          required
-        />
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className="block text-[11px] text-dark-purple/50 mb-1">
-              {t("profile.startDate")}
-            </label>
-            <input
-              type="date"
-              value={form.fechaInicio}
-              max={today}
-              onChange={(e) => setForm({ ...form, fechaInicio: e.target.value })}
-              className={inputBase}
-              required
-            />
-          </div>
-          <div>
-            <label className="block text-[11px] text-dark-purple/50 mb-1">
-              {t("profile.endDate")}
-            </label>
-            <input
-              type="date"
-              value={form.fechaFin}
-              min={form.fechaInicio || undefined}
-              max={today}
-              onChange={(e) => setForm({ ...form, fechaFin: e.target.value })}
-              className={inputBase}
-            />
-            <p className="text-[10px] text-dark-purple/40 mt-1">
-              {t("profile.endDateHint")}
-            </p>
-          </div>
-        </div>
-        {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
-        <div className="flex items-center gap-2">
-          <button
-            type="submit"
-            disabled={busy}
-            className="px-4 py-1.5 rounded-full bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
-          >
-            {editingId ? t("profile.save") : t("profile.add")}
-          </button>
-          {editingId && (
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-4 py-1.5 rounded-full border border-line text-dark-purple/60 text-sm font-semibold hover:bg-cream transition"
-            >
-              {t("profile.cancel")}
-            </button>
-          )}
-        </div>
-      </form>
-
-      <ConfirmDialog
-        open={confirmId !== null}
-        message={t("profile.confirmDelete")}
-        busy={deleting}
-        onCancel={() => setConfirmId(null)}
-        onConfirm={confirmDelete}
-      />
-    </div>
+      <ConfirmDialog open={removing !== null} message={t("profile.confirmDelete")} busy={busy} onCancel={() => setRemoving(null)} onConfirm={remove} />
+    </EditSection>
   );
 }
