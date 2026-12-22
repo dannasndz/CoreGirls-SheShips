@@ -16,7 +16,7 @@ export default function QuizCard({ quizResult }: QuizCardProps) {
   const { t } = useI18n();
 
   return (
-    <div className="rounded-2xl bg-white border border-light-pink p-4 shadow-sm">
+    <div className="rounded-2xl bg-white border border-line p-4 shadow-sm">
       <h3 className="text-sm font-bold text-girly-purple mb-3 font-heading">
         Career Quiz
       </h3>

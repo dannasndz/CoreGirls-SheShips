@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/hash";
+import { isArea } from "@/lib/referentes";
 import { UserType, Campus, Prisma } from "@/generated/prisma/client";
 
 const VALID_USER_TYPES = Object.values(UserType);
@@ -32,6 +33,7 @@ export async function POST(req: NextRequest) {
       carrera,
       semestre,
       sector,
+      areaSTEM,
       ocupacion,
       fechaEgreso,
     } = body;
@@ -139,6 +141,7 @@ export async function POST(req: NextRequest) {
       }
     } else if (userType === "ACADEMICA") {
       if (sector) createData.sector = sector;
+      if (isArea(areaSTEM)) createData.areaSTEM = areaSTEM;
     } else if (userType === "EGRESADA") {
       if (carrera) createData.carrera = carrera;
       if (ocupacion) createData.ocupacion = ocupacion;

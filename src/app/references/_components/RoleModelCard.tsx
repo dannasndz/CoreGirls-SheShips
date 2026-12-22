@@ -40,14 +40,14 @@ export default function RoleModelCard({ roleModel }: RoleModelCardProps) {
         <div className="flex flex-wrap items-center gap-1.5">
           <span
             className={`text-xs font-bold px-2.5 py-1 rounded-full ${categoryColors[roleModel.category]}`}
-            style={{ fontFamily: "var(--font-fredoka)" }}
+            style={{ fontFamily: "var(--font-bricolage)" }}
           >
             {categoryLabels[roleModel.category]}
           </span>
           {roleModel.historical && (
             <span
               className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-cute-orange/15 text-cute-orange"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               <History size={10} />
               {locale === "es" ? "Pionera" : "Pioneer"}
@@ -67,7 +67,7 @@ export default function RoleModelCard({ roleModel }: RoleModelCardProps) {
         <div>
           <h3
             className="text-lg font-extrabold text-dark-purple leading-tight"
-            style={{ fontFamily: "var(--font-fredoka)" }}
+            style={{ fontFamily: "var(--font-bricolage)" }}
           >
             {roleModel.name}
           </h3>
@@ -94,7 +94,7 @@ export default function RoleModelCard({ roleModel }: RoleModelCardProps) {
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-girly-purple hover:text-hot-pink transition-colors mt-auto"
-            style={{ fontFamily: "var(--font-fredoka)" }}
+            style={{ fontFamily: "var(--font-bricolage)" }}
           >
             <Linkedin size={16} />
             {locale === "es" ? "Perfil de LinkedIn" : "LinkedIn Profile"}

@@ -79,11 +79,11 @@ export function CreatePostForm({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-lg mx-4 rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-[#E5E0D9] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-lg mx-4 rounded-2xl bg-white p-5 sm:p-6 shadow-xl border border-line max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-5">
-          <h2 className="text-xl font-bold text-girly-purple font-[family-name:var(--font-fredoka)] inline-flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)] inline-flex items-center gap-2">
             <PenLine size={22} className="text-girly-purple" />
             {t("createPost.title")}
           </h2>
@@ -101,7 +101,7 @@ export function CreatePostForm({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={t("createPost.titlePlaceholder")}
-            className="w-full rounded-lg border border-[#E5E0D9] bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm"
+            className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm"
             required
           />
           <textarea
@@ -109,7 +109,7 @@ export function CreatePostForm({
             onChange={(e) => setContent(e.target.value)}
             placeholder={placeholder ?? t("createPost.contentPlaceholder")}
             rows={4}
-            className="w-full rounded-lg border border-[#E5E0D9] bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm resize-none"
+            className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm resize-none"
             required
           />
 
@@ -126,7 +126,7 @@ export function CreatePostForm({
                   onClick={() => toggleCategory(cat)}
                   className={`px-3 py-1 rounded-full text-xs font-medium transition ${
                     categories.includes(cat)
-                      ? "bg-girly-purple text-white"
+                      ? "bg-strong-purple text-white"
                       : "bg-light-pink/20 text-hot-pink hover:bg-light-pink/30"
                   }`}
                 >
@@ -172,7 +172,7 @@ export function CreatePostForm({
                 onKeyDown={handleTagKeyDown}
                 onBlur={addTag}
                 placeholder={t("createPost.tagPlaceholder")}
-                className="w-full rounded-lg border border-[#E5E0D9] bg-cream pl-8 pr-3 py-1.5 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-xs"
+                className="w-full rounded-lg border border-line bg-cream pl-8 pr-3 py-1.5 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-xs"
               />
             </div>
           </div>
@@ -188,7 +188,7 @@ export function CreatePostForm({
             <button
               type="submit"
               disabled={posting}
-              className="px-4 py-2 rounded-lg bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
             >
               {posting ? t("createPost.posting") : t("createPost.post")}
             </button>

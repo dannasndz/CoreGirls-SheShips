@@ -25,7 +25,7 @@ function toDateInput(value: string | null | undefined) {
 }
 
 const inputBase =
-  "w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
+  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
 
 export default function EditProfileForm({
   profile,
@@ -151,7 +151,7 @@ export default function EditProfileForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-white border border-light-pink shadow-sm p-5 space-y-4"
+      className="rounded-2xl bg-white border border-line shadow-sm p-5 space-y-4"
     >
       <h2 className="text-base font-extrabold text-dark-purple font-heading">
         {t("profile.profileData")}
@@ -192,7 +192,7 @@ export default function EditProfileForm({
             />
           </label>
           <p className="text-[11px] text-dark-purple/40 mt-1">
-            {t("profile.optional")}
+            {t("site.auth.optional")}
           </p>
         </div>
       </div>
@@ -423,7 +423,7 @@ export default function EditProfileForm({
       <button
         type="submit"
         disabled={saving}
-        className="w-full h-10 bg-girly-purple text-white font-semibold hover:bg-strong-purple transition rounded-lg disabled:opacity-50"
+        className="w-full h-10 bg-strong-purple text-white font-semibold hover:bg-purple-hover transition rounded-lg disabled:opacity-50"
       >
         {saving ? t("profile.saving") : t("profile.save")}
       </button>

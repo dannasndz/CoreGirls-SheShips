@@ -133,7 +133,7 @@ function ExploreCareersContent() {
                 ? "bg-linear-to-br from-cute-orange to-hot-pink text-white shadow-lg scale-105"
                 : "bg-linear-to-r from-cute-orange/15 to-hot-pink/15 text-cute-orange hover:from-cute-orange/25 hover:to-hot-pink/25 border border-cute-orange/30"
             }`}
-            style={{ fontFamily: "var(--font-fredoka)" }}
+            style={{ fontFamily: "var(--font-bricolage)" }}
           >
             <Flame size={14} className="sm:w-4 sm:h-4" />
             <span className="hidden xs:inline">TOP</span> {t("exploreCareers.topGrowth")}
@@ -145,10 +145,10 @@ function ExploreCareersContent() {
               <button
                 className={`inline-flex items-center cursor-pointer gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-full font-bold text-xs sm:text-sm whitespace-nowrap transition-all duration-300 ${
                   activeFilter && ["S", "T", "E", "M"].includes(activeFilter)
-                    ? "bg-girly-purple text-white shadow-lg"
+                    ? "bg-strong-purple text-white shadow-lg"
                     : "bg-girly-purple/15 text-girly-purple hover:bg-girly-purple/25"
                 }`}
-                style={{ fontFamily: "var(--font-fredoka)" }}
+                style={{ fontFamily: "var(--font-bricolage)" }}
               >
                 <Filter size={16} />
                 {activeFilter && ["S", "T", "E", "M"].includes(activeFilter)
@@ -167,7 +167,7 @@ function ExploreCareersContent() {
                       ? "bg-girly-purple/10 text-girly-purple"
                       : "text-dark-purple"
                   }`}
-                  style={{ fontFamily: "var(--font-fredoka)" }}
+                  style={{ fontFamily: "var(--font-bricolage)" }}
                 >
                   {f.label}
                 </DropdownMenuItem>
@@ -178,7 +178,7 @@ function ExploreCareersContent() {
                   <DropdownMenuItem
                     onClick={() => handleFilterChange(activeFilter)}
                     className="rounded-xl cursor-pointer font-semibold text-sm text-dark-purple/50"
-                    style={{ fontFamily: "var(--font-fredoka)" }}
+                    style={{ fontFamily: "var(--font-bricolage)" }}
                   >
                     {t("exploreCareers.clearFilter")}
                   </DropdownMenuItem>
@@ -266,7 +266,7 @@ function ExploreCareersContent() {
           <div className="text-center py-20">
             <p
               className="text-2xl text-dark-purple/50 font-semibold"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               {t("exploreCareers.noCareers")}
             </p>

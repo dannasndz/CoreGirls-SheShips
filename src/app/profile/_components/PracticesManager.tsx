@@ -8,7 +8,7 @@ import { formatDateOnly } from "./types";
 import type { PracticeItem } from "./types";
 
 const inputBase =
-  "w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
+  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
 
 const emptyForm = {
   empresa: "",
@@ -136,7 +136,7 @@ export default function PracticesManager({
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-light-pink shadow-sm p-5">
+    <div className="rounded-2xl bg-white border border-line shadow-sm p-5">
       <h2 className="text-base font-extrabold text-dark-purple font-heading mb-3">
         {t("profile.practices")}
       </h2>
@@ -193,7 +193,7 @@ export default function PracticesManager({
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-3 border-t border-light-pink/60 pt-4"
+        className="space-y-3 border-t border-line/60 pt-4"
       >
         <p className="text-xs font-semibold text-dark-purple/60">
           {editingId ? t("profile.editPractice") : t("profile.addPractice")}
@@ -250,7 +250,7 @@ export default function PracticesManager({
           <button
             type="submit"
             disabled={busy}
-            className="px-4 py-1.5 rounded-full bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+            className="px-4 py-1.5 rounded-full bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
           >
             {editingId ? t("profile.save") : t("profile.add")}
           </button>
@@ -258,7 +258,7 @@ export default function PracticesManager({
             <button
               type="button"
               onClick={resetForm}
-              className="px-4 py-1.5 rounded-full border border-light-pink text-dark-purple/60 text-sm font-semibold hover:bg-cream transition"
+              className="px-4 py-1.5 rounded-full border border-line text-dark-purple/60 text-sm font-semibold hover:bg-cream transition"
             >
               {t("profile.cancel")}
             </button>

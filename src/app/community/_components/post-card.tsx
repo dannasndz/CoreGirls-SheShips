@@ -115,7 +115,7 @@ export function PostCard({
   };
 
   return (
-    <article className="rounded-2xl bg-white border border-[#E5E0D9] p-3 sm:p-4 md:p-5 shadow-sm space-y-2 sm:space-y-3">
+    <article className="rounded-[20px] bg-white border border-line p-3 sm:p-4 md:p-5 space-y-2 sm:space-y-3">
       {/* Author header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 sm:gap-3 min-w-0">
@@ -134,7 +134,7 @@ export function PostCard({
                 </span>
               )}
             </div>
-            <p className="text-xs text-dark-purple/50">
+            <p className="text-xs text-ink-soft">
               {timeAgo(post.createdAt, locale)}
             </p>
           </div>
@@ -146,7 +146,7 @@ export function PostCard({
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
               aria-label={t("post.options")}
-              className="p-1.5 rounded-full text-dark-purple/40 hover:text-dark-purple hover:bg-light-pink/30 transition"
+              className="p-1.5 rounded-full text-ink-soft hover:text-dark-purple hover:bg-light-pink/30 transition"
             >
               <MoreHorizontal size={18} />
             </button>
@@ -160,7 +160,7 @@ export function PostCard({
                   className="fixed inset-0 z-10 cursor-default"
                   onClick={() => setMenuOpen(false)}
                 />
-                <div className="absolute right-0 top-full mt-1 z-20 w-44 rounded-xl border border-light-pink bg-white shadow-lg py-1">
+                <div className="absolute right-0 top-full mt-1 z-20 w-44 rounded-xl border border-line bg-white shadow-lg py-1">
                   <button
                     type="button"
                     onClick={() => {
@@ -193,7 +193,7 @@ export function PostCard({
           {(post.categories ?? []).map((cat: string) => (
             <span
               key={cat}
-              className="px-2.5 py-0.5 rounded-full bg-cute-orange/10 text-cute-orange text-xs font-semibold"
+              className="px-2.5 py-0.5 rounded-full bg-lilac text-strong-purple text-xs font-semibold"
             >
               {categoryLabelKeys[cat] ? t(categoryLabelKeys[cat]) : cat}
             </span>
@@ -201,7 +201,7 @@ export function PostCard({
           {(post.tags ?? []).map((tag: string) => (
             <span
               key={tag}
-              className="px-2.5 py-0.5 rounded-full bg-hot-pink/10 text-hot-pink text-xs font-medium cursor-pointer hover:bg-hot-pink/20 transition"
+              className="px-2.5 py-0.5 rounded-full bg-lilac text-strong-purple text-xs font-semibold"
             >
               #{tag}
             </span>
@@ -216,14 +216,14 @@ export function PostCard({
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-sm font-bold text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
+            className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm font-bold text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
             placeholder={t("post.titlePlaceholder")}
           />
           <textarea
             value={content}
             onChange={(e) => setContent(e.target.value)}
             rows={4}
-            className="w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple resize-y"
+            className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple resize-y"
             placeholder={t("post.contentPlaceholder")}
           />
           {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
@@ -232,7 +232,7 @@ export function PostCard({
               type="button"
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
             >
               {saving && <Loader2 size={14} className="animate-spin" />}
               {t("post.save")}
@@ -240,7 +240,7 @@ export function PostCard({
             <button
               type="button"
               onClick={cancelEdit}
-              className="px-4 py-1.5 rounded-full border border-light-pink text-dark-purple/60 text-sm font-semibold hover:bg-cream transition"
+              className="px-4 py-1.5 rounded-full border border-line text-ink-soft text-sm font-semibold hover:bg-cream transition"
             >
               {t("post.cancel")}
             </button>
@@ -252,7 +252,7 @@ export function PostCard({
           <h2 className="text-sm sm:text-base md:text-xl font-bold text-dark-purple">
             {post.title}
           </h2>
-          <p className="-mt-2 text-xs sm:text-sm md:text-lg text-dark-purple/70 leading-relaxed line-clamp-3">
+          <p className="-mt-2 text-xs sm:text-sm md:text-lg text-dark-purple leading-relaxed line-clamp-3">
             {post.content}
           </p>
           {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
@@ -261,13 +261,13 @@ export function PostCard({
 
       {/* Actions */}
       {!editing && (
-        <div className="flex items-center gap-5 border-tborder-[#E5E0D9]/50">
+        <div className="flex items-center gap-5 border-t border-line/50">
           <button
             onClick={() => onLike(post.id)}
             className={`flex items-center gap-1.5 transition text-md ${
               post.likedByMe
                 ? "text-hot-pink"
-                : "text-dark-purple/50 hover:text-hot-pink"
+                : "text-ink-soft hover:text-hot-pink"
             }`}
           >
             <Heart
@@ -276,7 +276,7 @@ export function PostCard({
             />
             {post._count.likes}
           </button>
-          <span className="flex items-center gap-1.5 text-dark-purple/50 text-md">
+          <span className="flex items-center gap-1.5 text-ink-soft text-md">
             <MessageCircle size={18} />
             {commentCount}
           </span>

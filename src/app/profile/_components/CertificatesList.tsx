@@ -1,56 +1,36 @@
 "use client";
 
+import Link from "next/link";
 import { Award, ExternalLink } from "lucide-react";
+import { Card } from "@/components/ds";
 import { useI18n } from "@/lib/i18n";
-import { formatDate } from "./types";
-import type { CertificateItem } from "./types";
+import { formatDate, type CertificateItem } from "./types";
 
-export default function CertificatesList({
-  certificados,
-}: {
-  certificados: CertificateItem[];
-}) {
+export default function CertificatesList({ certificados, own = false }: { certificados: CertificateItem[]; own?: boolean }) {
   const { t } = useI18n();
-
   return (
-    <div className="rounded-2xl bg-white border border-light-pink shadow-sm p-5">
-      <h2 className="text-base font-extrabold text-dark-purple font-heading mb-3">
-        {t("profile.certificates")}
-      </h2>
-
-      {certificados.length > 0 ? (
-        <ul className="space-y-2">
+    <Card>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-xl font-bold text-dark-purple">{t("profile.certificates")}</h2>
+        {own && <Link href="/profile/edit#certificates" className="font-semibold text-strong-purple hover:underline">{t("site.profile.addCertificate")}</Link>}
+      </div>
+      {certificados.length === 0 ? <p className="mt-3 text-ink-soft">{t("profile.noCertificates")}</p> : (
+        <ul className="mt-4 space-y-3">
           {certificados.map((c) => (
-            <li
-              key={c.id}
-              className="flex items-center justify-between gap-3 rounded-xl bg-cream/60 px-3 py-2.5"
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <Award size={16} className="text-cute-orange shrink-0" />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-dark-purple truncate">
-                    {c.nombre}
-                  </p>
-                  <p className="text-[11px] text-dark-purple/40">
-                    {formatDate(c.uploadedAt)}
-                  </p>
-                </div>
+            <li key={c.id} className="flex items-center gap-3 rounded-2xl bg-lilac-soft px-4 py-3">
+              <Award size={22} className="shrink-0 text-strong-purple" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-semibold text-dark-purple">{c.nombre}</p>
+                <p className="text-sm text-ink-soft">{formatDate(c.uploadedAt)}</p>
               </div>
-              <a
-                href={c.fileUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-girly-purple hover:underline shrink-0"
-              >
-                {t("profile.viewFile")}
-                <ExternalLink size={12} />
+              <a href={c.fileUrl} target="_blank" rel="noopener noreferrer" aria-label={`${t("profile.viewFile")}: ${c.nombre}`}
+                className="inline-flex min-h-10 shrink-0 items-center gap-1.5 font-semibold text-strong-purple hover:underline">
+                {t("profile.viewFile")} <ExternalLink size={16} aria-hidden />
               </a>
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-sm text-dark-purple/40">{t("profile.noCertificates")}</p>
       )}
-    </div>
+    </Card>
   );
 }

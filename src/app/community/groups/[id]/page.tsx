@@ -2,7 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import { useEffect, useState, useCallback, use } from "react";
-import { AuthModal } from "@/components/auth-modal";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
 import { PostData } from "../../_components/helpers";
@@ -31,7 +31,7 @@ export default function GroupPage({
 }) {
   const { id: groupId } = use(params);
   const { data: session, status } = useSession();
-  const [showAuthModal, setShowAuthModal] = useState(false);
+  const router = useRouter();
   const [group, setGroup] = useState<GroupDetail | null>(null);
   const [posts, setPosts] = useState<PostData[]>([]);
   const [isMember, setIsMember] = useState(false);
@@ -70,8 +70,8 @@ export default function GroupPage({
   }, [group, session]);
 
   useEffect(() => {
-    if (status === "unauthenticated") setShowAuthModal(true);
-  }, [status]);
+    if (status === "unauthenticated") router.replace(`/login?next=/community/groups/${groupId}`);
+  }, [status, router, groupId]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -163,18 +163,10 @@ export default function GroupPage({
 
   return (
     <div className="min-h-screen bg-cream">
-      <AuthModal
-        open={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={() => {
-          setShowAuthModal(false);
-        }}
-      />
-
       {session && group && (
         <div className="max-w-5xl mx-auto p-4 sm:p-6">
           {/* Header */}
-          <div className="rounded-2xl bg-white border border-light-pink p-4 sm:p-6 shadow-sm mb-6">
+          <div className="rounded-2xl bg-white border border-line p-4 sm:p-6 shadow-sm mb-6">
             <div className="flex flex-col sm:flex-row items-start gap-4">
               <div className="flex items-center gap-3 flex-1 min-w-0">
                 <Link
@@ -184,7 +176,7 @@ export default function GroupPage({
                   <ArrowLeft size={20} />
                 </Link>
                 <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-bold text-dark-purple font-[family-name:var(--font-fredoka)] truncate">
+                  <h1 className="text-xl sm:text-2xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)] truncate">
                     {group.name}
                   </h1>
                   {group.description && (
@@ -206,8 +198,8 @@ export default function GroupPage({
                   disabled={joining}
                   className={`px-4 py-2 rounded-full text-sm font-semibold transition ${
                     isMember
-                      ? "border-2 border-light-pink text-dark-purple/60 hover:border-hot-pink hover:text-hot-pink"
-                      : "bg-girly-purple text-white hover:bg-strong-purple"
+                      ? "border-2 border-line text-dark-purple/60 hover:border-hot-pink hover:text-hot-pink"
+                      : "bg-strong-purple text-white hover:bg-purple-hover"
                   }`}
                 >
                   {joining
@@ -241,7 +233,7 @@ export default function GroupPage({
               )}
 
               {!isMember && (
-                <div className="rounded-2xl bg-white border border-light-pink p-6 shadow-sm text-center">
+                <div className="rounded-2xl bg-white border border-line p-6 shadow-sm text-center">
                   <p className="text-dark-purple/50 text-sm">
                     Join this group to see posts and participate in discussions.
                   </p>
@@ -249,7 +241,7 @@ export default function GroupPage({
               )}
 
               {isMember && loadingPosts && (
-                <div className="rounded-2xl bg-white border border-light-pink p-8 shadow-sm text-center">
+                <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
                   <p className="text-girly-purple text-sm font-medium animate-pulse">
                     Loading posts...
                   </p>
@@ -257,7 +249,7 @@ export default function GroupPage({
               )}
 
               {isMember && !loadingPosts && posts.length === 0 && (
-                <div className="rounded-2xl bg-white border border-light-pink p-8 shadow-sm text-center">
+                <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
                   <p className="text-dark-purple/50 text-sm">
                     No posts in this group yet. Be the first!
                   </p>
@@ -279,8 +271,8 @@ export default function GroupPage({
 
             {/* Members Sidebar */}
             <aside>
-              <div className="rounded-2xl bg-white border border-light-pink p-4 shadow-sm">
-                <h3 className="text-sm font-bold text-girly-purple mb-3 font-[family-name:var(--font-fredoka)]">
+              <div className="rounded-2xl bg-white border border-line p-4 shadow-sm">
+                <h3 className="text-sm font-bold text-girly-purple mb-3 font-[family-name:var(--font-bricolage)]">
                   Members ({group._count.members})
                 </h3>
                 <ul className="space-y-2">

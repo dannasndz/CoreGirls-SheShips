@@ -113,13 +113,13 @@ export default function STEMSection() {
 
                 <span
                   className={`relative z-10 text-8xl md:text-9xl font-extrabold drop-shadow-lg leading-none transition-all duration-500 group-hover:opacity-0 group-hover:scale-90 ${letterColor}`}
-                  style={{ fontFamily: "var(--font-fredoka)" }}
+                  style={{ fontFamily: "var(--font-bricolage)" }}
                 >
                   {letter}
                 </span>
                 <span
                   className={`relative z-10 text-base md:text-2xl font-bold drop-shadow-md transition-all duration-500 group-hover:opacity-0 ${wordColor}`}
-                  style={{ fontFamily: "var(--font-fredoka)" }}
+                  style={{ fontFamily: "var(--font-bricolage)" }}
                 >
                   {word}
                 </span>
@@ -127,7 +127,7 @@ export default function STEMSection() {
                 <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 px-5 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-4 group-hover:translate-y-0">
                   <span
                     className={`text-2xl md:text-4xl font-extrabold ${titleColor}`}
-                    style={{ fontFamily: "var(--font-fredoka)" }}
+                    style={{ fontFamily: "var(--font-bricolage)" }}
                   >
                     {word}
                   </span>

@@ -1,134 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { signOut } from "next-auth/react";
-import { Home, Users, Heart, Calendar, LogOut, Plus, FolderKanban } from "lucide-react";
-import { GroupData } from "./helpers";
+import { Plus, Users } from "lucide-react";
+import { Card } from "@/components/ds";
 import { useI18n } from "@/lib/i18n";
-
-type View = "feed" | "groups" | "liked" | "events" | "projects";
+import { cn } from "@/lib/utils";
+import { GroupData } from "./helpers";
+import { UserAvatar } from "./user-avatar";
 
 interface LeftSidebarProps {
-  activeView: View;
-  onViewChange: (view: View) => void;
+  user: { id: string; name: string; userType: string };
   groups: GroupData[];
+  topics: string[];
+  activeTopic: string | null;
+  onTopic: (topic: string | null) => void;
   onCreateGroup: () => void;
 }
 
-export function LeftSidebar({
-  activeView,
-  onViewChange,
-  groups,
-  onCreateGroup,
-}: LeftSidebarProps) {
+export function LeftSidebar({ user, groups, topics, activeTopic, onTopic, onCreateGroup }: LeftSidebarProps) {
   const { t } = useI18n();
-
   return (
-    <aside className="space-y-6">
-      <div className="rounded-2xl bg-white border border-[#E5E0D9] p-4 shadow-sm">
-        <h3 className="text-sm font-bold text-girly-purple mb-3 font-[family-name:var(--font-fredoka)]">
-          {t("sidebar.navigation")}
-        </h3>
-        <nav className="space-y-1">
-          <button
-            onClick={() => onViewChange("feed")}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm w-full text-left transition ${activeView === "feed"
-                ? "bg-girly-purple/10 text-girly-purple"
-                : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-          >
-            <Home size={18} />
-            {t("sidebar.home")}
-          </button>
-          <button
-            onClick={() => onViewChange("liked")}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm w-full text-left transition ${activeView === "liked"
-                ? "bg-girly-purple/10 text-girly-purple"
-                : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-          >
-            <Heart size={18} />
-            {t("sidebar.likedPosts")}
-          </button>
-          <button
-            onClick={() => onViewChange("groups")}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm w-full text-left transition ${activeView === "groups"
-                ? "bg-girly-purple/10 text-girly-purple"
-                : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-          >
-            <Users size={18} />
-            {t("sidebar.groups")}
-          </button>
-          <button
-            onClick={() => onViewChange("events")}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm w-full text-left transition ${activeView === "events"
-                ? "bg-girly-purple/10 text-girly-purple"
-                : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-          >
-            <Calendar size={18} />
-            {t("sidebar.events")}
-          </button>
-          <button
-            onClick={() => onViewChange("projects")}
-            className={`flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm w-full text-left transition ${activeView === "projects"
-                ? "bg-girly-purple/10 text-girly-purple"
-                : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-          >
-            <FolderKanban size={18} />
-            {t("sidebar.projects")}
-          </button>
-        </nav>
-      </div>
+    <>
+      <Card className="text-center">
+        <span className="inline-block rounded-full ring-2 ring-girly-purple ring-offset-2"><UserAvatar user={{ id: user.id, username: user.name }} size={80} linked={false} /></span>
+        <p className="mt-3 break-words font-heading text-xl font-bold text-dark-purple">{user.name}</p>
+        {user.userType && <p className="text-sm text-ink-soft">{t(`site.userType.${user.userType}`)}</p>}
+        <Link href="/profile" className="mt-3 inline-block py-1 font-semibold text-strong-purple hover:underline">{t("site.community.myProfile")}</Link>
+      </Card>
 
-      <div className="rounded-2xl bg-white border border-[#E5E0D9] p-4 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
-          <h3 className="text-sm font-bold text-girly-purple font-[family-name:var(--font-fredoka)]">
-            {t("sidebar.myGroups")}
-          </h3>
-          <button
-            onClick={onCreateGroup}
-            className="text-girly-purple hover:text-strong-purple transition"
-          >
-            <Plus size={16} />
-          </button>
+      {topics.length > 0 && (
+        <Card>
+          <h2 className="mb-3 text-lg font-bold text-dark-purple">{t("site.community.topics")}</h2>
+          <div className="flex flex-wrap gap-2">
+            {topics.map((tag) => (
+              <button key={tag} aria-pressed={activeTopic === tag} onClick={() => onTopic(activeTopic === tag ? null : tag)}
+                className={cn("max-w-full truncate rounded-full px-3 py-1 text-sm font-semibold", activeTopic === tag ? "bg-strong-purple text-white" : "bg-lilac text-strong-purple hover:bg-[#e6caff]")}>
+                {tag}
+              </button>
+            ))}
+          </div>
+        </Card>
+      )}
+
+      <Card>
+        <div className="mb-2 flex items-center justify-between">
+          <h2 className="text-lg font-bold text-dark-purple">{t("site.community.groups")}</h2>
+          <button onClick={onCreateGroup} aria-label={t("community.newGroup")} className="rounded-full p-2 text-strong-purple hover:bg-lilac-soft"><Plus size={18} /></button>
         </div>
-        {groups.length === 0 ? (
-          <p className="text-xs text-dark-purple/40">
-            {t("sidebar.noGroups")}
-          </p>
-        ) : (
-          <ul className="space-y-2 text-sm text-dark-purple">
-            {groups.map((g) => (
+        {groups.length === 0 ? <p className="text-sm text-ink-soft">{t("sidebar.noGroups")}</p> : (
+          <ul>
+            {groups.slice(0, 6).map((g) => (
               <li key={g.id}>
-                <Link
-                  href={`/community/groups/${g.id}`}
-                  className="flex items-center gap-2 hover:text-girly-purple transition"
-                >
-                  <Users
-                    size={16}
-                    className="text-dark-purple/50 shrink-0"
-                  />
-                  <span className="truncate">{g.name}</span>
+                <Link href={`/community/groups/${g.id}`} className="flex items-center gap-2 py-1.5 text-dark-purple hover:text-strong-purple">
+                  <Users size={16} className="shrink-0 text-strong-purple" aria-hidden /><span className="truncate">{g.name}</span>
                 </Link>
               </li>
             ))}
           </ul>
         )}
-      </div>
-
-
-      {/* Logout
-      <button
-        onClick={() => signOut()}
-        className="flex items-center gap-2 text-sm text-dark-purple/60 hover:text-hot-pink transition px-2"
-      >
-        <LogOut size={16} />
-        {t("sidebar.logOut")}
-      </button>
-      */ }
-    </aside>
+      </Card>
+    </>
   );
 }

@@ -1,4 +1,8 @@
+import site from "./site.es";
+
 const es = {
+  site,
+
   // Navbar
   nav: {
     careers: "Carreras",

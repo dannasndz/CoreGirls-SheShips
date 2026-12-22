@@ -117,7 +117,7 @@ export default function ReferencesPage() {
                 ? "bg-cute-orange text-white shadow-lg"
                 : "bg-cute-orange/15 text-cute-orange hover:bg-cute-orange/25 border border-cute-orange/30"
             }`}
-            style={{ fontFamily: "var(--font-fredoka)" }}
+            style={{ fontFamily: "var(--font-bricolage)" }}
           >
             <History size={14} />
             {t("references.pioneers")}
@@ -135,7 +135,7 @@ export default function ReferencesPage() {
                 ? "bg-hot-pink text-white shadow-lg"
                 : "bg-hot-pink/15 text-hot-pink hover:bg-hot-pink/25 border border-hot-pink/30"
             }`}
-            style={{ fontFamily: "var(--font-fredoka)" }}
+            style={{ fontFamily: "var(--font-bricolage)" }}
           >
             {t("references.currentLeaders")}
           </button>
@@ -146,10 +146,10 @@ export default function ReferencesPage() {
             <button
               className={`inline-flex items-center cursor-pointer gap-2 px-5 py-2.5 rounded-full font-bold text-sm whitespace-nowrap transition-all duration-300 ${
                 activeFilter
-                  ? "bg-girly-purple text-white shadow-lg"
+                  ? "bg-strong-purple text-white shadow-lg"
                   : "bg-girly-purple/15 text-girly-purple hover:bg-girly-purple/25"
               }`}
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               <Filter size={16} />
               {activeFilter
@@ -168,7 +168,7 @@ export default function ReferencesPage() {
                     ? "bg-girly-purple/10 text-girly-purple"
                     : "text-dark-purple"
                 }`}
-                style={{ fontFamily: "var(--font-fredoka)" }}
+                style={{ fontFamily: "var(--font-bricolage)" }}
               >
                 {f.label}
               </DropdownMenuItem>
@@ -179,7 +179,7 @@ export default function ReferencesPage() {
                 <DropdownMenuItem
                   onClick={() => setActiveFilter(null)}
                   className="rounded-xl cursor-pointer font-semibold text-sm text-dark-purple/50"
-                  style={{ fontFamily: "var(--font-fredoka)" }}
+                  style={{ fontFamily: "var(--font-bricolage)" }}
                 >
                   {t("exploreCareers.clearFilter")}
                 </DropdownMenuItem>
@@ -212,7 +212,7 @@ export default function ReferencesPage() {
           <div className="text-center py-20">
             <p
               className="text-2xl text-dark-purple/50 font-semibold"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               {t("references.noRoleModels")}
             </p>

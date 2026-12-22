@@ -48,7 +48,7 @@ export default function CareerGuideSection() {
           <div>
             <h3
               className="text-3xl font-extrabold text-hot-pink leading-tight"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               {t("careerGuide.step1Title")}
             </h3>
@@ -98,7 +98,7 @@ export default function CareerGuideSection() {
           <div>
             <h3
               className="text-3xl font-extrabold text-girly-purple leading-tight"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               {t("careerGuide.step2Title")}
             </h3>
@@ -148,7 +148,7 @@ export default function CareerGuideSection() {
           <div>
             <h3
               className="text-3xl font-extrabold text-cute-orange leading-tight"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               {t("careerGuide.step3Title")}
             </h3>

@@ -16,7 +16,7 @@ export default function ProfileHeader({
   const { t } = useI18n();
 
   return (
-    <div className="rounded-2xl bg-white border border-light-pink shadow-sm p-4 flex items-center gap-4">
+    <div className="rounded-2xl bg-white border border-line shadow-sm p-4 flex items-center gap-4">
       <div className="relative shrink-0">
         <div
           className="absolute -inset-2 rounded-full bg-linear-to-br from-girly-purple/25 via-hot-pink/20 to-cute-orange/25 blur-md animate-pulse"

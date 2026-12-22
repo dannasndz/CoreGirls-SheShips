@@ -16,13 +16,30 @@ const eventInclude = {
 
 export async function GET() {
   try {
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id ?? "";
+
     const events = await prisma.event.findMany({
-      where: { estado: "PUBLICADO" },
+      where: { estado: { in: ["PUBLICADO", "CANCELADO"] } },
       orderBy: { date: "asc" },
-      include: eventInclude,
+      include: {
+        ...eventInclude,
+        attendees: { where: { userId }, select: { id: true } },
+      },
     });
 
-    return NextResponse.json({ data: events, error: null });
+    const data = events.map(({ attendees, ...event }) => {
+      const attendingByMe = attendees.length > 0;
+      // El enlace de la reunión solo lo ven la organizadora y las inscritas.
+      const canSeeLink = attendingByMe || event.createdById === userId;
+      return {
+        ...event,
+        attendingByMe,
+        meetingLink: canSeeLink ? event.meetingLink : null,
+      };
+    });
+
+    return NextResponse.json({ data, error: null });
   } catch (err) {
     console.error("GET /api/events error:", err);
     return NextResponse.json(

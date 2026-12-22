@@ -12,26 +12,43 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const session = await getServerSession(authOptions);
+    const userId = session?.user?.id;
 
     const event = await prisma.event.findUnique({
       where: { id },
       include: {
-        createdBy: { select: { id: true, username: true } },
+        createdBy: { select: { id: true, username: true, avatarUrl: true } },
         attendees: {
-          include: { user: { select: { id: true, username: true } } },
+          include: {
+            user: { select: { id: true, username: true, avatarUrl: true } },
+          },
+          orderBy: { createdAt: "asc" },
         },
         _count: { select: { attendees: true } },
       },
     });
 
-    if (!event) {
+    const isCreator = Boolean(userId) && event?.createdById === userId;
+
+    // Un borrador solo existe para quien lo escribió.
+    if (!event || (event.estado === "BORRADOR" && !isCreator)) {
       return NextResponse.json(
         { data: null, error: "Event not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ data: event, error: null });
+    const attendingByMe = event.attendees.some((a) => a.user.id === userId);
+    return NextResponse.json({
+      data: {
+        ...event,
+        attendingByMe,
+        attendees: userId ? event.attendees : [],
+        meetingLink: isCreator || attendingByMe ? event.meetingLink : null,
+      },
+      error: null,
+    });
   } catch (err) {
     console.error("GET /api/events/[id] error:", err);
     return NextResponse.json(

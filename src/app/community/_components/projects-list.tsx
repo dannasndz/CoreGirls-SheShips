@@ -87,7 +87,7 @@ export function ProjectsList({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold text-dark-purple font-[family-name:var(--font-fredoka)]">
+        <h2 className="text-3xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)]">
           {t("projects.title")}
         </h2>
         {canCreate && (
@@ -102,7 +102,7 @@ export function ProjectsList({
       </div>
 
       {loading && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-8 shadow-sm text-center">
+        <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
           <p className="text-girly-purple text-sm font-medium animate-pulse">
             {t("projects.loadingProjects")}
           </p>
@@ -110,7 +110,7 @@ export function ProjectsList({
       )}
 
       {!loading && projects.length === 0 && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-8 shadow-sm text-center">
+        <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
           <p className="text-dark-purple/50 text-sm">
             {t("projects.noProjects")}
           </p>
@@ -139,7 +139,7 @@ export function ProjectsList({
         return (
           <div
             key={project.id}
-            className="rounded-2xl bg-white border border-[#E5E0D9] p-5 shadow-sm space-y-3"
+            className="rounded-2xl bg-white border border-line p-5 shadow-sm space-y-3"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 flex-1 min-w-0">
@@ -312,7 +312,7 @@ export function ProjectsList({
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-[#E5E0D9]/50">
+            <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-line/50">
               <span className="flex items-center gap-1.5 text-sm text-dark-purple/50">
                 <Users size={14} />
                 {project._count.interesadas}{" "}
@@ -328,7 +328,7 @@ export function ProjectsList({
                   className={`flex items-center gap-1.5 px-4 py-1.5 rounded-full text-sm font-semibold transition ${
                     project.interestedByMe
                       ? "border-2 border-hot-pink text-hot-pink hover:bg-light-pink/20"
-                      : "bg-girly-purple text-white hover:bg-strong-purple"
+                      : "bg-strong-purple text-white hover:bg-purple-hover"
                   }`}
                 >
                   <Heart

@@ -1,80 +1,55 @@
 "use client";
 
-import { CalendarDays, Clock } from "lucide-react";
-import { EventData, formatEventDate } from "./helpers";
+import Link from "next/link";
+import { Card } from "@/components/ds";
 import { useI18n } from "@/lib/i18n";
+import { EventData, ProjectData } from "./helpers";
 
-interface RightSidebarProps {
-  tags: string[];
-  upcomingEvents: EventData[];
-  onViewAllEvents: () => void;
-}
-
-export function RightSidebar({ tags, upcomingEvents, onViewAllEvents }: RightSidebarProps) {
+export function RightSidebar({ events, projects }: { events: EventData[]; projects: ProjectData[] }) {
   const { t, locale } = useI18n();
+  const day = (date: string) => {
+    const [y, m, d] = date.slice(0, 10).split("-").map(Number);
+    return { d, month: new Date(y, m - 1, d).toLocaleDateString(locale === "es" ? "es-MX" : "en-US", { month: "short" }) };
+  };
 
   return (
     <aside className="space-y-6">
-      {/* Trending Topics */}
-      <div className="rounded-2xl bg-white border border-[#E5E0D9] p-4 shadow-sm">
-        <h3 className="text-sm font-bold text-girly-purple mb-3 font-[family-name:var(--font-fredoka)]">
-          {t("rightSidebar.trendingTopics")}
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {tags.length > 0 ? (
-            tags.map((tag) => (
-              <span
-                key={tag}
-                className="text-sm text-dark-purple font-medium hover:text-girly-purple cursor-pointer transition"
-              >
-                #{tag}
-              </span>
-            ))
-          ) : (
-            <p className="text-xs text-dark-purple/40">
-              {t("rightSidebar.noTags")}
-            </p>
-          )}
-        </div>
-      </div>
-
-      {/* Upcoming Events */}
-      <div className="rounded-2xl overflow-hidden shadow-sm border border-[#E5E0D9]">
-        <div className="bg-gradient-to-br from-girly-purple to-light-pink p-4 text-white">
-          <h3 className="text-sm font-bold font-[family-name:var(--font-fredoka)] mb-2">
-            {t("rightSidebar.upcomingEvents")}
-          </h3>
-          {upcomingEvents.length > 0 ? (
-            <div className="space-y-2">
-              {upcomingEvents.slice(0, 3).map((event) => (
-                <div key={event.id} className="bg-white/15 rounded-lg p-2.5">
-                  <p className="text-xs font-semibold truncate">{event.title}</p>
-                  <div className="flex gap-3 mt-1 text-[10px] text-white/80">
-                    <span className="flex items-center gap-1">
-                      <CalendarDays size={10} />
-                      {formatEventDate(event.date, locale)}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Clock size={10} />
-                      {event.hour}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="text-xs text-white/70">{t("rightSidebar.noUpcomingEvents")}</p>
-          )}
-        </div>
-        <div className="bg-white p-3 text-center">
-          <button
-            onClick={onViewAllEvents}
-            className="text-sm text-girly-purple font-medium hover:underline"
-          >
-            {t("rightSidebar.seeAllEvents")}
-          </button>
-        </div>
-      </div>
+      <Card>
+        <h2 className="mb-3 text-lg font-bold text-dark-purple">{t("site.community.nextEvents")}</h2>
+        {events.length === 0 && <p className="text-sm text-ink-soft">{t("site.community.noEvents")}</p>}
+        <ul className="space-y-3">
+          {events.map((e) => {
+            const { d, month } = day(e.date);
+            return (
+              <li key={e.id}>
+                <Link href={`/events/${e.id}`} className="group flex items-center gap-3">
+                  <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-lilac leading-tight text-strong-purple">
+                    <span className="text-xl font-bold">{d}</span><span className="text-xs font-semibold">{month}</span>
+                  </span>
+                  <span className="min-w-0">
+                    <span className="line-clamp-2 font-semibold leading-snug text-dark-purple group-hover:text-strong-purple">{e.title}</span>
+                    <span className="block text-sm text-ink-soft">{e.hour}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <Link href="/events" className="mt-3 inline-block py-1 font-semibold text-strong-purple hover:underline">{t("site.community.seeEvents")}</Link>
+      </Card>
+      <Card>
+        <h2 className="mb-3 text-lg font-bold text-dark-purple">{t("site.community.openProjects")}</h2>
+        {projects.length === 0 && <p className="text-sm text-ink-soft">{t("site.community.noProjects")}</p>}
+        <ul className="space-y-3">
+          {projects.map((p) => (
+            <li key={p.id}>
+              <Link href={`/projects?p=${p.id}`} className="font-semibold text-dark-purple hover:text-strong-purple">{p.nombre}</Link>
+              {p.cupoMaximo != null && <p className="text-sm text-ink-soft">{t("site.projects.spots", { n: p.acceptedCount, total: p.cupoMaximo })}</p>}
+            </li>
+          ))}
+        </ul>
+        <Link href="/projects" className="mt-3 inline-block py-1 font-semibold text-strong-purple hover:underline">{t("site.community.seeProjects")}</Link>
+      </Card>
     </aside>
   );
 }

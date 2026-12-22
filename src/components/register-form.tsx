@@ -102,7 +102,7 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
   };
 
   const inputBase =
-    "w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
+    "w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3">
@@ -292,7 +292,7 @@ export function RegisterForm({ onSuccess, onError }: RegisterFormProps) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full h-10 bg-girly-purple text-white font-semibold hover:bg-strong-purple transition rounded-lg disabled:opacity-50"
+        className="w-full h-10 bg-strong-purple text-white font-semibold hover:bg-purple-hover transition rounded-lg disabled:opacity-50"
       >
         {loading ? (t("auth.loading") || "Cargando...") : (t("auth.signUp") || "Registrarse")}
       </button>

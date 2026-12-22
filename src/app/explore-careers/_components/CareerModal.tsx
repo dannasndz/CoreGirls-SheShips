@@ -69,7 +69,7 @@ export default function CareerModal({ career, onClose }: CareerModalProps) {
 
             <h2
               className="text-3xl md:text-4xl font-extrabold text-white drop-shadow-md"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               {career.name}
             </h2>
@@ -92,7 +92,7 @@ export default function CareerModal({ career, onClose }: CareerModalProps) {
           <div>
             <h3
               className="text-xl font-extrabold text-dark-purple mb-3 inline-flex items-center gap-2"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               <BookOpen size={20} className="text-girly-purple" />
               {t("exploreCareers.whatToStudy")}
@@ -114,7 +114,7 @@ export default function CareerModal({ career, onClose }: CareerModalProps) {
           <div>
             <h3
               className="text-xl font-extrabold text-dark-purple mb-3 inline-flex items-center gap-2"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               <Link2 size={20} className="text-hot-pink" />
               {t("exploreCareers.relatedCareers")}
@@ -136,7 +136,7 @@ export default function CareerModal({ career, onClose }: CareerModalProps) {
           <div>
             <h3
               className="text-xl font-extrabold text-dark-purple mb-3 inline-flex items-center gap-2"
-              style={{ fontFamily: "var(--font-fredoka)" }}
+              style={{ fontFamily: "var(--font-bricolage)" }}
             >
               <Star size={20} className="text-cute-orange" />
               {t("exploreCareers.womenLeading")}
@@ -162,7 +162,7 @@ export default function CareerModal({ career, onClose }: CareerModalProps) {
                     <div className="flex-1 min-w-0">
                       <p
                         className="font-bold text-dark-purple text-sm leading-tight"
-                        style={{ fontFamily: "var(--font-fredoka)" }}
+                        style={{ fontFamily: "var(--font-bricolage)" }}
                       >
                         {rm.name}
                       </p>

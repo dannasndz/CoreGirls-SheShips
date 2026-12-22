@@ -17,6 +17,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { ProjectCard } from "@/components/project-card";
 import { useI18n } from "@/lib/i18n";
 import { uploadFile } from "@/lib/blob-upload";
 import {
@@ -247,7 +248,7 @@ export function CreateProjectModal({
   };
 
   const inputClass =
-    "w-full rounded-lg border border-[#E5E0D9] bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm";
+    "w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm";
 
   const filteredOptions = options.filter((u) => {
     if (encargadas.some((e) => e.id === u.id)) return false;
@@ -259,17 +260,24 @@ export function CreateProjectModal({
     );
   });
 
+  const previewProject: ProjectData = {
+    id: "", nombre: nombre || t("projects.nameLabel").replace(" *", ""), descripcion, areasSTEM, imagenes, estado, anio: null,
+    fechaPublicacion: "", fechaInicio: null, fechaFin: null, lugar, modalidad, cupoMaximo: Number(cupoMaximo) || null,
+    perfilInteresadas, createdAt: "", encargadas, interestedByMe: false, acceptedCount: editProject?.acceptedCount ?? 0,
+    mySolicitud: null, solicitudes: [], _count: { interesadas: 0, solicitudes: 0 },
+  };
+
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-purple/50 backdrop-blur-sm p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-purple/60 p-3 sm:p-6"
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-2xl rounded-2xl bg-white p-5 sm:p-6 md:p-8 shadow-xl border border-[#E5E0D9] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-2xl lg:max-w-5xl rounded-[20px] bg-white p-5 sm:p-6 md:p-8 shadow-xl border border-line max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex justify-between items-center mb-5">
-          <h2 className="text-xl font-bold text-girly-purple font-[family-name:var(--font-fredoka)] inline-flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)] inline-flex items-center gap-2">
             {isEdit ? (
               <FolderPen size={22} className="text-girly-purple" />
             ) : (
@@ -285,6 +293,7 @@ export function CreateProjectModal({
           </button>
         </div>
 
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_320px]">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-dark-purple mb-1">
@@ -415,7 +424,7 @@ export function CreateProjectModal({
                     onClick={() => setEstado(value)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                       estado === value
-                        ? "bg-girly-purple text-white"
+                        ? "bg-strong-purple text-white"
                         : "bg-girly-purple/10 text-strong-purple hover:bg-girly-purple/20"
                     }`}
                   >
@@ -436,7 +445,7 @@ export function CreateProjectModal({
                     onClick={() => setModalidad(value)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                       modalidad === value
-                        ? "bg-girly-purple text-white"
+                        ? "bg-strong-purple text-white"
                         : "bg-girly-purple/10 text-strong-purple hover:bg-girly-purple/20"
                     }`}
                   >
@@ -509,7 +518,7 @@ export function CreateProjectModal({
                     <button
                       type="button"
                       onClick={() => setFechaInicio(undefined)}
-                      className="w-full text-xs text-dark-purple/50 hover:text-hot-pink py-1.5 border-t border-[#E5E0D9]"
+                      className="w-full text-xs text-dark-purple/50 hover:text-hot-pink py-1.5 border-t border-line"
                     >
                       {t("projects.clearDate")}
                     </button>
@@ -547,7 +556,7 @@ export function CreateProjectModal({
                     <button
                       type="button"
                       onClick={() => setFechaFin(undefined)}
-                      className="w-full text-xs text-dark-purple/50 hover:text-hot-pink py-1.5 border-t border-[#E5E0D9]"
+                      className="w-full text-xs text-dark-purple/50 hover:text-hot-pink py-1.5 border-t border-line"
                     >
                       {t("projects.clearDate")}
                     </button>
@@ -572,7 +581,7 @@ export function CreateProjectModal({
                     onClick={() => toggleArea(value)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${
                       active
-                        ? "bg-girly-purple text-white"
+                        ? "bg-strong-purple text-white"
                         : "bg-girly-purple/10 text-strong-purple hover:bg-girly-purple/20"
                     }`}
                   >
@@ -617,7 +626,7 @@ export function CreateProjectModal({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  className="h-20 w-20 rounded-lg border-2 border-dashed border-[#E5E0D9] text-dark-purple/40 hover:border-girly-purple hover:text-girly-purple transition flex flex-col items-center justify-center gap-1 disabled:opacity-50"
+                  className="h-20 w-20 rounded-lg border-2 border-dashed border-line text-dark-purple/40 hover:border-girly-purple hover:text-girly-purple transition flex flex-col items-center justify-center gap-1 disabled:opacity-50"
                 >
                   <ImagePlus size={18} />
                   <span className="text-[10px]">
@@ -638,7 +647,7 @@ export function CreateProjectModal({
 
           {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
 
-          <div className="flex gap-2 justify-end pt-2 border-t border-[#E5E0D9]/50">
+          <div className="flex gap-2 justify-end pt-2 border-t border-line/50">
             <button
               type="button"
               onClick={handleClose}
@@ -649,7 +658,7 @@ export function CreateProjectModal({
             <button
               type="submit"
               disabled={saving || uploading}
-              className="px-4 py-2 rounded-lg bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
             >
               {saving
                 ? t("projects.saving")
@@ -659,6 +668,11 @@ export function CreateProjectModal({
             </button>
           </div>
         </form>
+          <aside className="sticky top-0 hidden lg:block">
+            <p className="mb-3 text-sm font-semibold text-ink-soft">{t("site.events.preview")}</p>
+            <ProjectCard project={previewProject} />
+          </aside>
+        </div>
       </div>
     </div>
   );

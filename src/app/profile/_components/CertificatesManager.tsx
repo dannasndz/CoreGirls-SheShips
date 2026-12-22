@@ -9,7 +9,7 @@ import { formatDate } from "./types";
 import type { CertificateItem } from "./types";
 
 const inputBase =
-  "w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
+  "w-full rounded-lg border border-line bg-cream px-3 py-2 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple";
 
 export default function CertificatesManager({
   initial,
@@ -76,7 +76,7 @@ export default function CertificatesManager({
   };
 
   return (
-    <div className="rounded-2xl bg-white border border-light-pink shadow-sm p-5">
+    <div className="rounded-2xl bg-white border border-line shadow-sm p-5">
       <h2 className="text-base font-extrabold text-dark-purple font-heading mb-3">
         {t("profile.certificates")}
       </h2>
@@ -127,7 +127,7 @@ export default function CertificatesManager({
         </p>
       )}
 
-      <form onSubmit={handleUpload} className="space-y-3 border-t border-light-pink/60 pt-4">
+      <form onSubmit={handleUpload} className="space-y-3 border-t border-line/60 pt-4">
         <input
           type="text"
           value={nombre}
@@ -147,7 +147,7 @@ export default function CertificatesManager({
         <button
           type="submit"
           disabled={busy}
-          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
         >
           {busy && <Loader2 size={14} className="animate-spin" />}
           {busy ? t("profile.uploading") : t("profile.uploadCertificate")}

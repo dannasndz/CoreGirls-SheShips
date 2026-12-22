@@ -39,7 +39,7 @@ export default function PostsCard({ posts }: PostsCardProps) {
             <Link
               key={post.id}
               href="/community"
-              className="block bg-white rounded-2xl shadow-md ring-1 ring-gray-100
+              className="block bg-white rounded-2xl border border-line
                 px-5 py-4 hover:shadow-lg hover:ring-hot-pink/20
                 transition-all duration-200 group"
             >
@@ -47,12 +47,12 @@ export default function PostsCard({ posts }: PostsCardProps) {
                 <p className="text-dark-purple font-semibold text-[15px] group-hover:text-hot-pink transition-colors leading-snug">
                   {post.title}
                 </p>
-                <span className="text-dark-purple/30 text-[11px] shrink-0 mt-0.5">
+                <span className="text-ink-soft text-[11px] shrink-0 mt-0.5">
                   {formatDate(post.createdAt)}
                 </span>
               </div>
 
-              <p className="text-dark-purple/50 text-sm leading-relaxed line-clamp-3 mt-2">
+              <p className="text-ink-soft text-sm leading-relaxed line-clamp-3 mt-2">
                 {post.content}
               </p>
 
@@ -83,11 +83,11 @@ export default function PostsCard({ posts }: PostsCardProps) {
           ))}
         </div>
       ) : (
-        <div className="bg-white rounded-2xl shadow-md ring-1 ring-gray-100 text-center py-14 px-6">
+        <div className="bg-white rounded-2xl border border-line text-center py-14 px-6">
           <div className="w-12 h-12 rounded-2xl bg-hot-pink/10 flex items-center justify-center mx-auto mb-4">
             <FileText className="w-6 h-6 text-hot-pink" />
           </div>
-          <p className="text-dark-purple/50 text-sm mb-2">{t("profile.noPostsYet")}</p>
+          <p className="text-ink-soft text-sm mb-2">{t("profile.noPostsYet")}</p>
           <Link
             href="/community"
             className="inline-flex items-center gap-1.5 text-hot-pink text-sm font-semibold hover:underline"

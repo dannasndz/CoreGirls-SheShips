@@ -47,9 +47,9 @@ export function CreateGroupModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-purple/50 backdrop-blur-sm">
-      <div className="w-full max-w-sm mx-4 rounded-2xl bg-white p-6 shadow-xl border border-[#E5E0D9]">
+      <div className="w-full max-w-sm mx-4 rounded-2xl bg-white p-6 shadow-xl border border-line">
         <div className="flex justify-between items-center mb-5">
-          <h2 className="text-xl font-bold text-girly-purple font-[family-name:var(--font-fredoka)] inline-flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)] inline-flex items-center gap-2">
             <UsersRound size={22} className="text-girly-purple" />
             {t("createGroup.title")}
           </h2>
@@ -70,7 +70,7 @@ export function CreateGroupModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder={t("createGroup.groupNamePlaceholder")}
-              className="w-full rounded-lg border border-[#E5E0D9] bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm"
+              className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm"
               required
             />
           </div>
@@ -83,7 +83,7 @@ export function CreateGroupModal({
               onChange={(e) => setDescription(e.target.value)}
               placeholder={t("createGroup.descriptionPlaceholder")}
               rows={2}
-              className="w-full rounded-lg borderborder-[#E5E0D9] bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm resize-none"
+              className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm resize-none"
             />
           </div>
           <div className="flex gap-2 justify-end">
@@ -97,7 +97,7 @@ export function CreateGroupModal({
             <button
               type="submit"
               disabled={creating}
-              className="px-4 py-2 rounded-lg bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
             >
               {creating ? t("createGroup.creating") : t("createGroup.createGroup")}
             </button>

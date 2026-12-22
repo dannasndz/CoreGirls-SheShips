@@ -17,7 +17,7 @@ export default function EventsCard({
 }: EventsCardProps) {
   if (gradient) {
     return (
-      <div className="rounded-2xl overflow-hidden shadow-sm border border-light-pink">
+      <div className="rounded-2xl overflow-hidden shadow-sm border border-line">
         <div className="bg-linear-to-br from-girly-purple to-light-pink p-4 text-white">
           <h3 className="text-sm font-bold font-heading mb-2">
             {title}
@@ -56,7 +56,7 @@ export default function EventsCard({
   }
 
   return (
-    <div className="rounded-2xl bg-white border border-light-pink p-4 shadow-sm">
+    <div className="rounded-2xl bg-white border border-line p-4 shadow-sm">
       <h3 className="text-sm font-bold text-girly-purple mb-3 font-heading">
         {title}
       </h3>

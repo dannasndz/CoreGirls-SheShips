@@ -105,8 +105,15 @@ export interface EventItem {
   estado: string;
 }
 
+// El idioma sale de <html lang>, que I18nProvider mantiene al día.
+function dateLocale() {
+  return typeof document !== "undefined" && document.documentElement.lang === "en"
+    ? "en-US"
+    : "es-MX";
+}
+
 export function formatDate(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-US", {
+  return new Date(dateStr).toLocaleDateString(dateLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -123,7 +130,7 @@ export function formatDateOnly(dateStr: string | null | undefined) {
   const parts = dateStr.slice(0, 10).split("-").map(Number);
   const [y, m, d] = parts;
   if (!y || !m || !d) return formatDate(dateStr);
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", {
+  return new Date(y, m - 1, d).toLocaleDateString(dateLocale(), {
     year: "numeric",
     month: "short",
     day: "numeric",

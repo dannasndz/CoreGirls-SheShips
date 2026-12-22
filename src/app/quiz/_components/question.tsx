@@ -1,45 +1,29 @@
-import { Question as QuestionType, StemType } from "@/types/quiz"
-import { SpeakButton } from "@/components/speak-button"
-import OptionCard from "./optionCard"
-import { useI18n } from "@/lib/i18n"
+"use client";
 
-type Props = {
-    data: QuestionType
-    selectedAnswer?: StemType
-    onAnswer: (type: StemType) => void
-}
+import { useEffect, useRef } from "react";
+import { SpeakButton } from "@/components/speak-button";
+import type { Question as QuestionType, StemType } from "@/types/quiz";
+import OptionCard from "./optionCard";
 
-const optionLetters = ["A", "B", "C", "D"]
+export default function Question({ data, moveFocus, selectedAnswer, onAnswer }: {
+  data: QuestionType; moveFocus: boolean; selectedAnswer?: StemType; onAnswer: (type: StemType) => void;
+}) {
+  const title = useRef<HTMLHeadingElement>(null);
+  // Al cambiar de pregunta, el lector de pantalla la anuncia.
+  useEffect(() => { if (moveFocus) title.current?.focus(); }, [moveFocus]);
 
-export default function Question({ data, selectedAnswer, onAnswer }: Props) {
-    const { t } = useI18n()
-    const optionLabels = [t("quiz.optionA"), t("quiz.optionB"), t("quiz.optionC"), t("quiz.optionD")]
-
-    return (
-        <div className="text-center text-cream sm:flex sm:flex-col sm:flex-1 sm:min-h-0">
-            <div className="flex items-center justify-center gap-2 mb-3 mt-1 sm:shrink-0">
-                <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold font-heading leading-tight">
-                    {data.question}
-                </h2>
-                <SpeakButton
-                    text={data.question}
-                    size="sm"
-                    className="bg-white/20 text-white hover:bg-white/30 shrink-0"
-                />
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 px-1 sm:flex-1 sm:min-h-0">
-                {data.options.map((option, index) => (
-                    <OptionCard
-                        key={index}
-                        option={option}
-                        label={optionLabels[index]}
-                        imageSrc={`/quiz/Q${data.id}A${optionLetters[index]}.png`}
-                        selected={selectedAnswer === option.type}
-                        onSelect={onAnswer}
-                    />
-                ))}
-            </div>
-        </div>
-    )
+  return (
+    <div className="rise-in">
+      <div className="flex items-start gap-3">
+        <h1 id="pregunta" ref={title} tabIndex={-1} className="text-2xl font-bold leading-tight text-cream outline-none sm:text-3xl lg:text-4xl">{data.question}</h1>
+        <SpeakButton text={data.question} size="md" className="mt-0.5 bg-cream/10 text-cream hover:bg-cream/20" />
+      </div>
+      <div role="radiogroup" aria-labelledby="pregunta" className="mt-5 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-6">
+        {data.options.map((option, i) => (
+          <OptionCard key={option.type} option={option} name={`q${data.id}`} imageSrc={`/quiz/Q${data.id}A${"ABCD"[i]}.png`}
+            selected={selectedAnswer === option.type} onSelect={onAnswer} />
+        ))}
+      </div>
+    </div>
+  );
 }

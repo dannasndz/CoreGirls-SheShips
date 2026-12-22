@@ -89,6 +89,7 @@ export interface EventData {
   estado: string;
   createdAt: string;
   createdBy: { id: string; username: string; avatarUrl?: string | null };
+  attendingByMe?: boolean;
   _count: { attendees: number };
 }
 
@@ -147,7 +148,9 @@ export function formatProjectDate(dateStr: string | null, locale: Locale = "es")
 }
 
 export function formatEventDate(dateStr: string, locale: Locale = "es") {
-  return new Date(dateStr).toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
+  // Es una fecha de calendario: se lee sin zona horaria para no mostrar el día anterior.
+  const [y, m, d] = dateStr.slice(0, 10).split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(locale === "es" ? "es-ES" : "en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",

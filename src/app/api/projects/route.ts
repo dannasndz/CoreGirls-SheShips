@@ -16,15 +16,10 @@ import {
 
 export async function GET() {
   const session = await getServerSession(authOptions);
-  if (!session?.user?.id) {
-    return NextResponse.json(
-      { data: null, error: "Unauthorized" },
-      { status: 401 }
-    );
-  }
 
   try {
-    const userId = session.user.id;
+    // La lista es pública; interés y solicitudes solo se calculan con sesión.
+    const userId = session?.user?.id ?? "";
     const projects = await prisma.proyecto.findMany({
       orderBy: { fechaPublicacion: "desc" },
       include: {
@@ -39,6 +34,10 @@ export async function GET() {
       const mine = solicitudes.find((s) => s.userId === userId) ?? null;
       return {
         ...project,
+        // Sin sesión se muestra el nombre de usuario, no el nombre completo.
+        encargadas: userId
+          ? project.encargadas
+          : project.encargadas.map(({ id, username, avatarUrl }) => ({ id, username, avatarUrl })),
         interestedByMe: interesadas.length > 0,
         acceptedCount: solicitudes.filter((s) => s.estado === "aceptada").length,
         mySolicitud: mine ? { id: mine.id, estado: mine.estado } : null,

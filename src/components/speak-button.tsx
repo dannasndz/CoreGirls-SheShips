@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
+import { useI18n } from "@/lib/i18n";
 import { Volume2, Loader2, Square } from "lucide-react";
 
 // In-memory cache: text → blob URL (skip network on repeated clicks)
@@ -13,6 +14,7 @@ interface SpeakButtonProps {
 }
 
 export function SpeakButton({ text, size = "sm", className = "" }: SpeakButtonProps) {
+  const { t } = useI18n();
   const [state, setState] = useState<"idle" | "loading" | "playing">("idle");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -136,6 +138,7 @@ export function SpeakButton({ text, size = "sm", className = "" }: SpeakButtonPr
 
   return (
     <button
+      type="button"
       onClick={(e) => {
         e.stopPropagation();
         speak();
@@ -145,8 +148,8 @@ export function SpeakButton({ text, size = "sm", className = "" }: SpeakButtonPr
           ? "bg-hot-pink/20 text-hot-pink"
           : "bg-girly-purple/10 text-girly-purple hover:bg-girly-purple/20"
       } ${className}`}
-      aria-label={state === "playing" ? "Stop reading" : "Read aloud"}
-      title={state === "playing" ? "Stop" : "Read aloud"}
+      aria-label={t(state === "playing" ? "site.quiz.stop" : "site.quiz.listen")}
+      title={t(state === "playing" ? "site.quiz.stop" : "site.quiz.listen")}
     >
       {state === "loading" ? (
         <Loader2 size={iconSize} className="animate-spin" />

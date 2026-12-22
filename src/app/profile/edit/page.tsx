@@ -20,7 +20,7 @@ export default function EditProfilePage() {
 
   useEffect(() => {
     if (status === "unauthenticated") {
-      router.push("/");
+      router.replace("/login?next=/profile/edit");
       return;
     }
     if (status === "authenticated") {
@@ -56,13 +56,13 @@ export default function EditProfilePage() {
       <div className="mx-auto max-w-3xl px-6 py-8 space-y-5">
         <Link
           href="/profile"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-girly-purple hover:underline"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-strong-purple hover:underline"
         >
           <ArrowLeft size={16} />
           {t("profile.backToProfile")}
         </Link>
 
-        <h1 className="text-2xl font-extrabold text-dark-purple font-heading">
+        <h1 className="text-4xl font-bold text-dark-purple font-heading">
           {t("profile.editProfile")}
         </h1>
 
@@ -73,10 +73,10 @@ export default function EditProfilePage() {
           }}
         />
 
-        <CertificatesManager
+        <div id="certificates" className="scroll-mt-24"><CertificatesManager
           initial={profile.certificados}
           userId={profile.id}
-        />
+        /></div>
 
         {profile.userType === "ALUMNA" && (
           <PracticesManager initial={profile.practicas} />

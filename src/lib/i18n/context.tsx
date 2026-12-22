@@ -38,6 +38,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const saved = localStorage.getItem(STORAGE_KEY) as Locale | null;
     if (saved && (saved === "en" || saved === "es")) {
       setLocaleState(saved);
+      document.documentElement.lang = saved;
     }
   }, []);
 

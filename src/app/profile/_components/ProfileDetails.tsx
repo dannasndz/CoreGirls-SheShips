@@ -106,7 +106,7 @@ export default function ProfileDetails({ data }: ProfileDetailsProps) {
   const interests = data.interests ?? [];
 
   return (
-    <div className="rounded-2xl bg-white border border-light-pink shadow-sm p-5">
+    <div className="rounded-2xl bg-white border border-line shadow-sm p-5">
       <div className="flex items-center gap-4">
         <div className="w-16 h-16 rounded-full overflow-hidden bg-linear-to-br from-strong-purple via-hot-pink to-cute-orange flex items-center justify-center ring-2 ring-white shadow-lg shrink-0">
           {data.avatarUrl ? (
@@ -144,7 +144,7 @@ export default function ProfileDetails({ data }: ProfileDetailsProps) {
       </div>
 
       {data.description && (
-        <div className="mt-4 pt-4 border-t border-light-pink/60">
+        <div className="mt-4 pt-4 border-t border-line/60">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-dark-purple/40 mb-1">
             {t("profile.aboutMe")}
           </p>
@@ -154,7 +154,7 @@ export default function ProfileDetails({ data }: ProfileDetailsProps) {
         </div>
       )}
 
-      <div className="mt-4 pt-4 border-t border-light-pink/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="mt-4 pt-4 border-t border-line/60 grid grid-cols-1 sm:grid-cols-2 gap-4">
         {campusLabel && (
           <InfoRow icon={<MapPin size={15} />} label={t("profile.campus")} value={campusLabel} />
         )}
@@ -260,7 +260,7 @@ export default function ProfileDetails({ data }: ProfileDetailsProps) {
       </div>
 
       {(data.materias?.length ?? 0) > 0 && data.userType === "ACADEMICA" && (
-        <div className="mt-4 pt-4 border-t border-light-pink/60">
+        <div className="mt-4 pt-4 border-t border-line/60">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-dark-purple/40 mb-2">
             {t("profile.subjects")}
           </p>
@@ -278,7 +278,7 @@ export default function ProfileDetails({ data }: ProfileDetailsProps) {
       )}
 
       {(data.clubs?.length ?? 0) > 0 && (
-        <div className="mt-4 pt-4 border-t border-light-pink/60">
+        <div className="mt-4 pt-4 border-t border-line/60">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-dark-purple/40 mb-2">
             {t("profile.clubs")}
           </p>
@@ -296,7 +296,7 @@ export default function ProfileDetails({ data }: ProfileDetailsProps) {
       )}
 
       {interests.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-light-pink/60">
+        <div className="mt-4 pt-4 border-t border-line/60">
           <p className="text-[10px] font-semibold uppercase tracking-wider text-dark-purple/40 mb-2">
             {t("profile.interests")}
           </p>

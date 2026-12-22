@@ -1,101 +1,55 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { hidesChrome } from "@/lib/chrome";
 import { useI18n } from "@/lib/i18n";
 
 export default function Footer() {
   const { t } = useI18n();
+  if (hidesChrome(usePathname())) return null;
+
+  const columns = [
+    {
+      title: t("site.footer.explore"),
+      links: [
+        [t("site.nav.careers"), "/explore-careers"],
+        [t("site.nav.map"), "/map"],
+        [t("site.nav.events"), "/events"],
+        [t("site.nav.projects"), "/projects"],
+      ],
+    },
+    {
+      title: t("site.footer.community"),
+      links: [
+        [t("site.footer.posts"), "/community"],
+        [t("site.footer.quiz"), "/preQuiz"],
+        [t("site.footer.pioneers"), "/references"],
+      ],
+    },
+  ];
 
   return (
-    <footer className="bg-dark-purple text-white py-16 px-6 md:px-16 lg:px-24">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
-          {/* Project + Team info */}
-          <div className="flex flex-col gap-4">
-            <h3
-              className="text-3xl font-extrabold text-hot-pink"
-              style={{ fontFamily: "var(--font-fredoka)" }}
-            >
-              {t("footer.projectName")}
-            </h3>
-            <p
-              className="text-base text-white/70 leading-relaxed"
-              style={{ fontFamily: "var(--font-baloo)" }}
-            >
-              {t("footer.projectDescription")}
-            </p>
-            <p
-              className="text-sm text-white/50 leading-relaxed"
-              style={{ fontFamily: "var(--font-baloo)" }}
-            >
-              {t("footer.coreGirls")} — {t("footer.teamDescription")}
-            </p>
-            <div
-              className="flex flex-col gap-1 text-white/80"
-              style={{ fontFamily: "var(--font-baloo)" }}
-            >
-              <span>Andrea Rivas Gómez</span>
-              <span>Teresa Rivas Gómez</span>
-              <span>Danna Guadalupe Sández Islas</span>
+    <footer className="bg-dark-purple text-cream">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-[2fr_1fr_1fr]">
+          <div className="max-w-md">
+            <Image src="/logoBlanco.png" alt="+Mujeres STEM" width={64} height={64} />
+            <p className="mt-4 text-cream/85">{t("site.footer.about")}</p>
+          </div>
+          {columns.map((c) => (
+            <div key={c.title}>
+              <h2 className="text-base text-light-pink">{c.title}</h2>
+              <ul className="mt-2">
+                {c.links.map(([label, href]) => (
+                  <li key={href}><Link href={href} className="inline-block py-1.5 hover:underline">{label}</Link></li>
+                ))}
+              </ul>
             </div>
-          </div>
-
-          {/* Hackathon info */}
-          <div className="flex flex-col gap-4">
-            <h3
-              className="text-3xl font-extrabold text-girly-purple"
-              style={{ fontFamily: "var(--font-fredoka)" }}
-            >
-              {t("footer.sheships")}
-            </h3>
-            <p
-              className="text-base text-white/70 leading-relaxed"
-              style={{ fontFamily: "var(--font-baloo)" }}
-            >
-              <span className="text-white font-semibold">
-                {t("footer.hackathonTitle")}
-              </span>{" "}
-              {t("footer.hackathonSuffix")}
-            </p>
-            <p
-              className="text-base text-white/70 leading-relaxed"
-              style={{ fontFamily: "var(--font-baloo)" }}
-            >
-              {t("footer.hackathonDescription")}
-            </p>
-          </div>
-
-          {/* Mission */}
-          <div className="flex flex-col gap-4">
-            <h3
-              className="text-3xl font-extrabold text-cute-orange"
-              style={{ fontFamily: "var(--font-fredoka)" }}
-            >
-              {t("footer.mission")}
-            </h3>
-            <p
-              className="text-base text-white/70 leading-relaxed"
-              style={{ fontFamily: "var(--font-baloo)" }}
-            >
-              {t("footer.missionText")}
-            </p>
-          </div>
+          ))}
         </div>
-
-        {/* Divider + bottom */}
-        <div className="border-t border-white/20 mt-12 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p
-            className="text-sm text-white/50"
-            style={{ fontFamily: "var(--font-baloo)" }}
-          >
-            {t("footer.madeWith")}
-          </p>
-          <p
-            className="text-sm text-white/50"
-            style={{ fontFamily: "var(--font-baloo)" }}
-          >
-            {t("footer.notJustHackathon")}
-          </p>
-        </div>
+        <p className="mt-10 text-sm text-light-pink">{t("site.footer.credits")}</p>
       </div>
     </footer>
   );

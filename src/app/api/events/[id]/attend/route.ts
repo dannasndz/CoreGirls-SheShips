@@ -4,6 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isPast } from "@/lib/events-filter";
 
 export async function POST(
   _req: NextRequest,
@@ -41,6 +42,13 @@ export async function POST(
       return NextResponse.json(
         { data: null, error: "Event not found" },
         { status: 404 }
+      );
+    }
+
+    if (event.estado !== "PUBLICADO" || isPast({ ...event, date: event.date.toISOString() })) {
+      return NextResponse.json(
+        { data: null, error: "Event is not open" },
+        { status: 409 }
       );
     }
 

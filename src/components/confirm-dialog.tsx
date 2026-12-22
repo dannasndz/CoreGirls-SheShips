@@ -38,7 +38,7 @@ export function ConfirmDialog({
       aria-modal="true"
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-light-pink"
+        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-line"
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
@@ -53,7 +53,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="px-4 py-1.5 rounded-full border border-light-pink text-dark-purple/70 text-sm font-semibold hover:bg-cream transition disabled:opacity-50"
+            className="px-4 py-1.5 rounded-full border border-line text-dark-purple/70 text-sm font-semibold hover:bg-cream transition disabled:opacity-50"
           >
             {cancelLabel ?? t("common.cancel")}
           </button>

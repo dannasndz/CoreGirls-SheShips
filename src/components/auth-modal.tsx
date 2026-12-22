@@ -56,9 +56,9 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-dark-purple/50 backdrop-blur-sm">
-      <div className="w-full max-w-sm mx-4 rounded-2xl bg-white p-6 shadow-xl border border-light-pink max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-sm mx-4 rounded-2xl bg-white p-6 shadow-xl border border-line max-h-[90vh] overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-girly-purple font-[family-name:var(--font-fredoka)]">
+          <h2 className="text-2xl font-bold text-girly-purple font-[family-name:var(--font-bricolage)]">
             {mode === "login" ? t("auth.welcomeBack") : t("auth.joinSheShips")}
           </h2>
           <button
@@ -79,7 +79,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
+                className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
                 placeholder="ejemplo@uabc.edu.mx"
                 required
               />
@@ -93,7 +93,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-lg border border-light-pink bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
+                className="w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
                 placeholder={t("auth.passwordPlaceholder")}
                 required
               />
@@ -106,7 +106,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-10 bg-girly-purple text-white font-semibold hover:bg-strong-purple transition rounded-lg disabled:opacity-50"
+              className="w-full h-10 bg-strong-purple text-white font-semibold hover:bg-purple-hover transition rounded-lg disabled:opacity-50"
             >
               {loading ? t("auth.loading") : t("auth.logIn")}
             </button>

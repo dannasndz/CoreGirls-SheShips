@@ -66,7 +66,7 @@ export default function QuizAuthModal({ open, onClose, onSuccess }: QuizAuthModa
                     <div className="text-5xl mb-3">&#127775;</div>
                     <h2
                         className="text-2xl sm:text-3xl font-extrabold text-white mb-2"
-                        style={{ fontFamily: "var(--font-fredoka)" }}
+                        style={{ fontFamily: "var(--font-bricolage)" }}
                     >
                         {t("quizAuth.resultsReady")}
                     </h2>
@@ -87,7 +87,7 @@ export default function QuizAuthModal({ open, onClose, onSuccess }: QuizAuthModa
                             <div>
                                 <label
                                     className="block text-sm font-semibold text-dark-purple mb-1.5"
-                                    style={{ fontFamily: "var(--font-fredoka)" }}
+                                    style={{ fontFamily: "var(--font-bricolage)" }}
                                 >
                                     Correo electrónico
                                 </label>
@@ -95,7 +95,7 @@ export default function QuizAuthModal({ open, onClose, onSuccess }: QuizAuthModa
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full rounded-xl border-2 border-light-pink/60 bg-cream/50 px-4 py-2.5 text-dark-purple placeholder:text-dark-purple/30 focus:outline-none focus:border-girly-purple focus:ring-1 focus:ring-girly-purple/30 transition-colors"
+                                    className="w-full rounded-xl border-2 border-line/60 bg-cream/50 px-4 py-2.5 text-dark-purple placeholder:text-dark-purple/30 focus:outline-none focus:border-girly-purple focus:ring-1 focus:ring-girly-purple/30 transition-colors"
                                     style={{ fontFamily: "var(--font-baloo)" }}
                                     placeholder="tu@correo.com"
                                     required
@@ -105,7 +105,7 @@ export default function QuizAuthModal({ open, onClose, onSuccess }: QuizAuthModa
                             <div>
                                 <label
                                     className="block text-sm font-semibold text-dark-purple mb-1.5"
-                                    style={{ fontFamily: "var(--font-fredoka)" }}
+                                    style={{ fontFamily: "var(--font-bricolage)" }}
                                 >
                                     {t("quizAuth.password")}
                                 </label>
@@ -113,7 +113,7 @@ export default function QuizAuthModal({ open, onClose, onSuccess }: QuizAuthModa
                                     type="password"
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full rounded-xl border-2 border-light-pink/60 bg-cream/50 px-4 py-2.5 text-dark-purple placeholder:text-dark-purple/30 focus:outline-none focus:border-girly-purple focus:ring-1 focus:ring-girly-purple/30 transition-colors"
+                                    className="w-full rounded-xl border-2 border-line/60 bg-cream/50 px-4 py-2.5 text-dark-purple placeholder:text-dark-purple/30 focus:outline-none focus:border-girly-purple focus:ring-1 focus:ring-girly-purple/30 transition-colors"
                                     style={{ fontFamily: "var(--font-baloo)" }}
                                     placeholder={t("quizAuth.passwordPlaceholder")}
                                     required
@@ -134,7 +134,7 @@ export default function QuizAuthModal({ open, onClose, onSuccess }: QuizAuthModa
                                     hover:from-hot-pink hover:to-cute-orange
                                     disabled:opacity-50 disabled:pointer-events-none
                                     transition-all duration-500 shadow-md cursor-pointer"
-                                style={{ fontFamily: "var(--font-fredoka)" }}
+                                style={{ fontFamily: "var(--font-bricolage)" }}
                             >
                                 {loading
                                     ? t("quizAuth.oneMoment")

@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { EventData } from "./helpers";
+import { EventCard } from "@/components/event-card";
 import { useI18n } from "@/lib/i18n";
 import { uploadFile } from "@/lib/blob-upload";
 
@@ -21,6 +22,16 @@ interface EventModalProps {
   currentUsername?: string;
   currentUserId?: string;
   editEvent?: EventData | null;
+}
+
+// El calendario entrega medianoche local y la API guarda solo el día: convertir
+// con toISOString movía la fecha según la zona horaria.
+function toDay(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function fromDay(value: string) {
+  const [y, m, d] = value.slice(0, 10).split("-").map(Number);
+  return new Date(y, m - 1, d);
 }
 
 type Modality = "in-person" | "remote" | "hybrid";
@@ -67,7 +78,7 @@ export function CreateEventModal({
       location,
       meetingLink,
       externalLink,
-      date: selectedDate ? selectedDate.toISOString().slice(0, 10) : "",
+      date: selectedDate ? toDay(selectedDate) : "",
       hour,
       participantsLimit,
       imageUrl,
@@ -83,7 +94,7 @@ export function CreateEventModal({
       setLocation(editEvent.location ?? "");
       setMeetingLink(editEvent.meetingLink ?? "");
       setExternalLink(editEvent.externalLink ?? "");
-      setSelectedDate(new Date(editEvent.date));
+      setSelectedDate(fromDay(editEvent.date));
       setHour(editEvent.hour);
       setParticipantsLimit(
         editEvent.participantsLimit ? String(editEvent.participantsLimit) : ""
@@ -137,7 +148,7 @@ export function CreateEventModal({
         setLocation(draft.location ?? "");
         setMeetingLink(draft.meetingLink ?? "");
         setExternalLink(draft.externalLink ?? "");
-        setSelectedDate(draft.date ? new Date(draft.date) : undefined);
+        setSelectedDate(draft.date ? fromDay(draft.date) : undefined);
         setHour(draft.hour ?? "");
         setParticipantsLimit(
           draft.participantsLimit ? String(draft.participantsLimit) : ""
@@ -156,7 +167,7 @@ export function CreateEventModal({
           location: draft.location ?? "",
           meetingLink: draft.meetingLink ?? "",
           externalLink: draft.externalLink ?? "",
-          date: draft.date ? new Date(draft.date).toISOString().slice(0, 10) : "",
+          date: draft.date ? draft.date.slice(0, 10) : "",
           hour: draft.hour ?? "",
           participantsLimit: draft.participantsLimit
             ? String(draft.participantsLimit)
@@ -189,7 +200,7 @@ export function CreateEventModal({
         location: editEvent.location ?? "",
         meetingLink: editEvent.meetingLink ?? "",
         externalLink: editEvent.externalLink ?? "",
-        date: new Date(editEvent.date).toISOString().slice(0, 10),
+        date: editEvent.date.slice(0, 10),
         hour: editEvent.hour,
         participantsLimit: editEvent.participantsLimit
           ? String(editEvent.participantsLimit)
@@ -278,7 +289,7 @@ export function CreateEventModal({
       }
       // No se puede publicar con fecha/hora en el pasado.
       const start = new Date(
-        `${selectedDate.toISOString().slice(0, 10)}T${hour || "00:00"}:00`
+        `${toDay(selectedDate)}T${hour || "00:00"}:00`
       );
       if (!isNaN(start.getTime()) && start.getTime() < Date.now()) {
         setError(t("events.errorPastDate"));
@@ -300,7 +311,7 @@ export function CreateEventModal({
     setSaving(true);
     setEstado(estadoToSave);
     try {
-      const dateStr = selectedDate ? selectedDate.toISOString().slice(0, 10) : null;
+      const dateStr = selectedDate ? toDay(selectedDate) : null;
       const payload = {
         title,
         description,
@@ -365,21 +376,40 @@ export function CreateEventModal({
     hybrid: t("events.hybrid"),
   };
 
+  const previewEvent: EventData = {
+    id: editEvent?.id ?? "",
+    title,
+    description,
+    modality,
+    location: needsLocation ? location : null,
+    meetingLink: null,
+    externalLink: null,
+    date: selectedDate ? toDay(selectedDate) : "",
+    hour,
+    participantsLimit: Number(participantsLimit) || null,
+    imageUrl: imageUrl || null,
+    organizerName: resolvedOrganizer,
+    estado: "PUBLICADO",
+    createdAt: "",
+    createdBy: { id: "", username: resolvedOrganizer },
+    _count: { attendees: editEvent?._count.attendees ?? 0 },
+  };
+
   const inputClass =
-    "w-full rounded-lg border border-[#E5E0D9] bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm";
+    "w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm";
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center backdrop-blur-sm p-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-dark-purple/60 p-3 sm:p-6"
       onClick={handleBackdrop}
     >
       <div
-        className="w-full max-w-xl rounded-2xl bg-white p-5 sm:p-6 md:p-8 shadow-xl border border-[#E5E0D9] max-h-[90vh] overflow-y-auto"
+        className="w-full max-w-xl lg:max-w-4xl rounded-[20px] bg-white p-5 sm:p-6 md:p-8 shadow-xl border border-line max-h-[90vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex justify-between items-center mb-5">
-          <h2 className="text-xl font-bold text-girly-purple font-[family-name:var(--font-fredoka)] inline-flex items-center gap-2">
+          <h2 className="text-2xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)] inline-flex items-center gap-2">
             <CalendarPlus size={22} className="text-girly-purple" />
             {isEdit ? t("events.editEvent") : t("events.createEvent")}
           </h2>
@@ -391,6 +421,7 @@ export function CreateEventModal({
           </button>
         </div>
 
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_320px]">
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -439,7 +470,7 @@ export function CreateEventModal({
                     type="button"
                     onClick={() => setModality(m)}
                     className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${modality === m
-                        ? "bg-girly-purple text-white"
+                        ? "bg-strong-purple text-white"
                         : "bg-girly-purple/10 text-strong-purple hover:bg-girly-purple/20"
                       }`}
                   >
@@ -539,7 +570,7 @@ export function CreateEventModal({
                 type="time"
                 value={hour}
                 onChange={(e) => setHour(e.target.value)}
-                className="rounded-lg border-[#E5E0D9] bg-cream text-dark-purple focus-visible:ring-girly-purple/50 focus-visible:border-girly-purple h-[38px] appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
+                className="rounded-lg border-line bg-cream text-dark-purple focus-visible:ring-girly-purple/50 focus-visible:border-girly-purple h-[38px] appearance-none [&::-webkit-calendar-picker-indicator]:hidden [&::-webkit-calendar-picker-indicator]:appearance-none"
               />
             </div>
           </div>
@@ -555,7 +586,7 @@ export function CreateEventModal({
                   type="button"
                   onClick={() => setOrganizerMode("self")}
                   className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${organizerMode === "self"
-                      ? "bg-girly-purple text-white"
+                      ? "bg-strong-purple text-white"
                       : "bg-girly-purple/10 text-strong-purple hover:bg-girly-purple/20"
                     }`}
                 >
@@ -567,7 +598,7 @@ export function CreateEventModal({
                       type="button"
                       onClick={() => setOrganizerMode("custom")}
                       className={`px-3 py-1.5 rounded-full text-xs font-medium transition ${organizerMode === "custom"
-                          ? "bg-girly-purple text-white"
+                          ? "bg-strong-purple text-white"
                           : "bg-girly-purple/10 text-strong-purple hover:bg-girly-purple/20"
                         }`}
                     >
@@ -635,7 +666,7 @@ export function CreateEventModal({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  className="h-20 w-20 rounded-lg border-2 border-dashed border-[#E5E0D9] text-dark-purple/40 hover:border-girly-purple hover:text-girly-purple transition flex flex-col items-center justify-center gap-1 disabled:opacity-50"
+                  className="h-20 w-20 rounded-lg border-2 border-dashed border-line text-dark-purple/40 hover:border-girly-purple hover:text-girly-purple transition flex flex-col items-center justify-center gap-1 disabled:opacity-50"
                 >
                   <ImagePlus size={18} />
                   <span className="text-[10px]">
@@ -672,7 +703,7 @@ export function CreateEventModal({
           )}
 
           {/* Actions */}
-          <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-[#E5E0D9]/50">
+          <div className="flex flex-wrap gap-2 justify-end pt-2 border-t border-line/50">
             <button
               type="button"
               onClick={handleClose}
@@ -684,7 +715,7 @@ export function CreateEventModal({
               type="button"
               onClick={(e) => handleSubmit(e, "PUBLICADO")}
               disabled={saving}
-              className="px-4 py-2 rounded-lg bg-girly-purple text-white text-sm font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+              className="px-4 py-2 rounded-lg bg-strong-purple text-white text-sm font-semibold hover:bg-purple-hover transition disabled:opacity-50"
             >
               {saving && estado === "PUBLICADO"
                 ? t("events.saving")
@@ -694,15 +725,20 @@ export function CreateEventModal({
             </button>
           </div>
         </form>
+          <aside className="sticky top-0 hidden lg:block">
+            <p className="mb-3 text-sm font-semibold text-ink-soft">{t("site.events.preview")}</p>
+            <EventCard preview event={previewEvent} />
+          </aside>
+        </div>
       </div>
 
       {showCancelConfirm && (
         <div
-          className="fixed inset-0 z-[200] flex items-center justify-center backdrop-blur-sm p-6"
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-dark-purple/60 p-3 sm:p-6"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-[#E5E0D9]">
-            <h3 className="text-lg font-bold text-dark-purple mb-2 font-[family-name:var(--font-fredoka)]">
+          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-line">
+            <h3 className="text-lg font-bold text-dark-purple mb-2 font-[family-name:var(--font-bricolage)]">
               {t("events.cancelConfirmTitle")}
             </h3>
             <p className="text-sm text-dark-purple/60 mb-5">

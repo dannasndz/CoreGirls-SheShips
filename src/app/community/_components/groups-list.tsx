@@ -16,7 +16,7 @@ export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold text-dark-purple font-[family-name:var(--font-fredoka)]">
+        <h2 className="text-3xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)]">
           {t("community.allGroups")}
         </h2>
         <button
@@ -29,8 +29,8 @@ export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
       </div>
 
       {groups.length === 0 && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-8 shadow-sm text-center">
-          <p className="text-dark-purple/50 text-sm">
+        <div className="rounded-[20px] bg-white border border-line p-8 text-center">
+          <p className="text-ink-soft text-sm">
             {t("community.noGroups")}
           </p>
         </div>
@@ -41,7 +41,7 @@ export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
           <Link
             key={g.id}
             href={`/community/groups/${g.id}`}
-            className="rounded-2xl bg-white borderborder-[#E5E0D9] p-5 shadow-sm hover:border-girly-purple transition space-y-2"
+            className="rounded-[20px] bg-white border border-line p-5 hover:border-girly-purple transition space-y-2"
           >
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-girly-purple/10 flex items-center justify-center">
@@ -52,11 +52,11 @@ export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
               </h3>
             </div>
             {g.description && (
-              <p className="text-lg text-dark-purple/60 line-clamp-2">
+              <p className="text-lg text-ink-soft line-clamp-2">
                 {g.description}
               </p>
             )}
-            <p className="text-xs text-dark-purple/40">
+            <p className="text-xs text-ink-soft">
               {g._count.members}{" "}
               {g._count.members !== 1 ? t("community.members") : t("community.member")}{" "}
               &middot;{" "}

@@ -34,7 +34,7 @@ export default function TagInput({ values, onChange, placeholder }: TagInputProp
   };
 
   return (
-    <div className="w-full rounded-lg border border-light-pink bg-cream px-3 py-2 focus-within:ring-2 focus-within:ring-girly-purple">
+    <div className="w-full rounded-lg border border-line bg-cream px-3 py-2 focus-within:ring-2 focus-within:ring-girly-purple">
       {values.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-2">
           {values.map((tag) => (

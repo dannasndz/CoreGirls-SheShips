@@ -134,7 +134,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
     return (
       <button
         onClick={() => setExpanded(true)}
-        className="flex items-center gap-1 text-sm text-dark-purple/50 hover:text-girly-purple transition"
+        className="flex items-center gap-1 text-sm text-ink-soft hover:text-girly-purple transition"
       >
         <ChevronDown size={14} />
         {t("comments.show")}
@@ -146,7 +146,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
     <div className="space-y-3">
       <button
         onClick={() => setExpanded(false)}
-        className="flex items-center gap-1 text-sm text-dark-purple/50 hover:text-girly-purple transition"
+        className="flex items-center gap-1 text-sm text-ink-soft hover:text-girly-purple transition"
       >
         <ChevronUp size={14} />
         {t("comments.hide")}
@@ -157,7 +157,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
       )}
 
       {comments.length === 0 && (
-        <p className="text-sm text-dark-purple/40">{t("comments.none")}</p>
+        <p className="text-sm text-ink-soft">{t("comments.none")}</p>
       )}
 
       <div className="space-y-2 max-h-60 overflow-y-auto">
@@ -177,7 +177,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
                     >
                       {c.author.username}
                     </Link>
-                    <span className="text-[10px] text-dark-purple/40 shrink-0">
+                    <span className="text-[10px] text-ink-soft shrink-0">
                       {timeAgo(c.createdAt, locale)}
                     </span>
                   </div>
@@ -190,7 +190,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
                           setMenuOpenId(menuOpenId === c.id ? null : c.id)
                         }
                         aria-label={t("post.options")}
-                        className="p-1 rounded-full text-dark-purple/40 hover:text-dark-purple hover:bg-light-pink/40 transition"
+                        className="p-1 rounded-full text-ink-soft hover:text-dark-purple hover:bg-light-pink/40 transition"
                       >
                         <MoreHorizontal size={15} />
                       </button>
@@ -204,7 +204,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
                             className="fixed inset-0 z-10 cursor-default"
                             onClick={() => setMenuOpenId(null)}
                           />
-                          <div className="absolute right-0 top-full mt-1 z-20 w-36 rounded-lg border border-light-pink bg-white shadow-lg py-1">
+                          <div className="absolute right-0 top-full mt-1 z-20 w-36 rounded-lg border border-line bg-white shadow-lg py-1">
                             <button
                               type="button"
                               onClick={() => startEdit(c)}
@@ -235,7 +235,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
                       value={editContent}
                       onChange={(e) => setEditContent(e.target.value)}
                       rows={2}
-                      className="w-full rounded-lg border border-light-pink bg-white px-2.5 py-1.5 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple resize-y"
+                      className="w-full rounded-lg border border-line bg-white px-2.5 py-1.5 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple resize-y"
                       placeholder={t("comments.editPlaceholder")}
                     />
                     <div className="flex items-center gap-2">
@@ -243,7 +243,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
                         type="button"
                         onClick={() => saveEdit(c.id)}
                         disabled={savingId === c.id}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-girly-purple text-white text-xs font-semibold hover:bg-strong-purple transition disabled:opacity-50"
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-strong-purple text-white text-xs font-semibold hover:bg-strong-purple transition disabled:opacity-50"
                       >
                         {savingId === c.id && (
                           <Loader2 size={12} className="animate-spin" />
@@ -253,14 +253,14 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
                       <button
                         type="button"
                         onClick={cancelEdit}
-                        className="px-3 py-1 rounded-full border border-light-pink text-dark-purple/60 text-xs font-semibold hover:bg-cream transition"
+                        className="px-3 py-1 rounded-full border border-line text-ink-soft text-xs font-semibold hover:bg-cream transition"
                       >
                         {t("comments.cancel")}
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-sm text-dark-purple/70 mt-0.5">
+                  <p className="text-sm text-dark-purple mt-0.5">
                     {c.content}
                   </p>
                 )}
@@ -276,12 +276,12 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
           value={newComment}
           onChange={(e) => setNewComment(e.target.value)}
           placeholder={t("comments.placeholder")}
-          className="flex-1 rounded-lg border border-[#E5E0D9] bg-cream px-3 py-1.5 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
+          className="flex-1 rounded-lg border border-line bg-cream px-3 py-1.5 text-sm text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple"
         />
         <button
           type="submit"
           disabled={submitting || !newComment.trim()}
-          className="px-2.5 py-1.5 rounded-lg bg-girly-purple text-white hover:bg-strong-purple transition disabled:opacity-50"
+          className="px-2.5 py-1.5 rounded-lg bg-strong-purple text-white hover:bg-purple-hover transition disabled:opacity-50"
         >
           <Send size={14} />
         </button>

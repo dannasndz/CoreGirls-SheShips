@@ -89,7 +89,7 @@ export default function RoleModelsSection() {
               <div>
                 <h3
                   className="text-2xl font-extrabold text-dark-purple"
-                  style={{ fontFamily: "var(--font-fredoka)" }}
+                  style={{ fontFamily: "var(--font-bricolage)" }}
                 >
                   {name}
                 </h3>

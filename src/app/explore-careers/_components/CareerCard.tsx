@@ -57,7 +57,7 @@ export default function CareerCard({ career, onClick }: CareerCardProps) {
       {/* Career name */}
       <h3
         className="relative z-10 text-white font-extrabold text-lg md:text-xl text-center leading-tight drop-shadow-md"
-        style={{ fontFamily: "var(--font-fredoka)" }}
+        style={{ fontFamily: "var(--font-bricolage)" }}
       >
         {career.name}
       </h3>

@@ -1,224 +1,183 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { useSession } from "next-auth/react";
+import { signOut, useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { User, LogIn } from "lucide-react";
-import { AuthModal } from "@/components/auth-modal";
+import { ChevronDown, Compass, LogOut, Menu, ShieldCheck, Sparkles, Telescope, UserRound, X } from "lucide-react";
+import { button, starPath } from "@/components/ds";
+import { UserAvatar } from "@/app/community/_components/user-avatar";
+import { hidesChrome, isActive } from "@/lib/chrome";
 import { useI18n } from "@/lib/i18n";
-import {
-  NavigationMenu,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  navigationMenuTriggerStyle,
-} from "@/components/ui/navigation-menu";
+import { cn } from "@/lib/utils";
 
-type NavLink = { label: string; href: string; highlight?: boolean };
+const ring = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-pink";
 
-export default function Navbar() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [hasCompletedQuiz, setHasCompletedQuiz] = useState(false);
-  const [showAuthModal, setShowAuthModal] = useState(false);
-  const pathname = usePathname();
-  const { data: session } = useSession();
+export function LanguageSwitch({ onDark = false }: { onDark?: boolean }) {
   const { t, locale, setLocale } = useI18n();
+  return (
+    <div role="group" aria-label={t("site.nav.language")} className={cn("flex shrink-0 rounded-full border p-0.5", onDark ? "border-cream/30" : "border-girly-purple bg-white")}>
+      {(["es", "en"] as const).map((l) => (
+        <button
+          key={l}
+          onClick={() => setLocale(l)}
+          aria-pressed={locale === l}
+          className={cn(
+            "min-h-8 rounded-full px-3 text-sm font-semibold uppercase transition focus-visible:outline-2 focus-visible:outline-girly-purple",
+            onDark
+              ? locale === l ? "bg-cream text-dark-purple" : "text-cream hover:bg-cream/10"
+              : locale === l ? "bg-strong-purple text-white" : "text-dark-purple hover:bg-lilac-soft"
+          )}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-  const baseLinks: NavLink[] = [
-    { label: t("nav.careers"), href: "/explore-careers" },
-    { label: t("nav.references"), href: "/references" },
-    { label: t("nav.community"), href: "/community" },
-  ];
-
-  const quizLink: NavLink = { label: t("nav.takeTheQuiz"), href: "/preQuiz", highlight: true };
+/** Botón que abre un panel; se cierra con Escape, al salir o al elegir algo. */
+function Dropdown({ trigger, label, className, panelClass, children }: {
+  trigger: (open: boolean) => ReactNode; label?: string; className?: string; panelClass?: string; children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const id = useId();
 
   useEffect(() => {
-    if (!session?.user) {
-      setHasCompletedQuiz(false);
-      return;
-    }
-    fetch("/api/quiz/status")
-      .then((res) => res.json())
-      .then((data) => setHasCompletedQuiz(data.hasCompleted))
-      .catch(() => {});
-  }, [session?.user]);
-
-  if (pathname === "/quiz" || pathname === "/preQuiz") return null;
-
-  const navLinks = hasCompletedQuiz
-    ? baseLinks
-    : [...baseLinks, quizLink];
+    if (!open) return;
+    const outside = (e: Event) => { if (!root.current?.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      root.current?.querySelector("button")?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", key);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", key);
+    };
+  }, [open]);
 
   return (
-    <header className="w-full sticky top-0 z-50 bg-cream border-b border-[#E5E0D9] px-6 py-2">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          {/* Logo — siempre lleva al home */}
-          <Link href="/home" className="flex items-center shrink-0">
-            <Image
-              src="/logo.png"
-              alt="+Mujeres STEM logo"
-              width={48}
-              height={40}
-              className="object-contain"
-              priority
-            />
-          </Link>
-
-          {/* Mobile hamburger */}
-          <button
-            className="md:hidden flex flex-col items-center justify-center w-10 h-10 gap-1.5"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-          >
-            <span
-              className={`block w-6 h-0.5 bg-girly-purple transition-all duration-300 ${mobileOpen ? "rotate-45 translate-y-2" : ""}`}
-            />
-            <span
-              className={`block w-6 h-0.5 bg-girly-purple transition-all duration-300 ${mobileOpen ? "opacity-0" : ""}`}
-            />
-            <span
-              className={`block w-6 h-0.5 bg-girly-purple transition-all duration-300 ${mobileOpen ? "-rotate-45 -translate-y-2" : ""}`}
-            />
-          </button>
+    <div ref={root} className="relative flex h-16 items-center">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} aria-controls={id} aria-label={label} className={className}>{trigger(open)}</button>
+      {open && (
+        <div id={id} onClick={() => setOpen(false)} className={cn("rise-in absolute top-[calc(100%+8px)] rounded-[20px] border border-line bg-white p-2 text-dark-purple shadow-xl shadow-dark-purple/15", panelClass)}>
+          {children}
         </div>
+      )}
+    </div>
+  );
+}
 
-        {/* Desktop nav links */}
-        <NavigationMenu className="hidden md:flex">
-          <NavigationMenuList className="gap-2">
-            {navLinks.map(({ label, href, highlight }) => (
-              <NavigationMenuItem key={href}>
-                <NavigationMenuLink asChild>
-                  <Link
-                    href={href}
-                    className={
-                      highlight
-                        ? "inline-flex items-center gap-2 justify-center px-3 py-2 rounded-full bg-linear-to-br from-strong-purple via-strong-purple to-girly-purple hover:from-girly-purple hover:via-hot-pink hover:to-cute-orange text-white font-semibold text-sm transition-all duration-500 ease-in-out shadow-md"
-                        : `${navigationMenuTriggerStyle()} font-semibold text-strong-purple bg-transparent hover:bg-girly-purple/10`
-                    }
-                  >
-                    {label}
-                    {highlight && (
-                      <Image
-                        src="/quiz-icon.svg"
-                        alt="quiz icon"
-                        width={18}
-                        height={18}
-                        className="object-contain relative -top-0.5"
-                      />
-                    )}
-                  </Link>
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-            ))}
-          </NavigationMenuList>
-        </NavigationMenu>
+const discover = [
+  { key: "careers", href: "/explore-careers", Icon: Compass },
+  { key: "quiz", href: "/preQuiz", Icon: Sparkles },
+  { key: "pioneers", href: "/references", Icon: Telescope },
+];
+
+function DiscoverLinks({ pathname, onDark, onPick }: { pathname: string; onDark?: boolean; onPick?: () => void }) {
+  const { t } = useI18n();
+  return discover.map(({ key, href, Icon }) => (
+    <Link key={href} href={href} onClick={onPick} aria-current={isActive(pathname, href) ? "page" : undefined}
+      className={cn("flex items-center gap-4 rounded-2xl p-3 transition", ring,
+        onDark ? "hover:bg-cream/10 aria-[current=page]:bg-cream/10" : "hover:bg-lilac-soft aria-[current=page]:bg-lilac")}>
+      <span className={cn("flex h-11 w-11 shrink-0 items-center justify-center rounded-full", onDark ? "bg-strong-purple text-cream" : "bg-lilac text-strong-purple")}><Icon size={20} aria-hidden /></span>
+      <span>
+        <span className="block font-semibold">{t(`site.nav.${key}`)}</span>
+        <span className={cn("block text-sm leading-snug", onDark ? "text-lilac" : "text-ink-soft")}>{t(`site.nav.${key}Text`)}</span>
+      </span>
+    </Link>
+  ));
+}
+
+/** Punto de la constelación bajo cada sección; en la actual es la estrella del logo. */
+function Marker({ active }: { active: boolean }) {
+  return (
+    <svg viewBox="-10 -10 20 20" aria-hidden className="absolute bottom-0 left-1/2 h-5 w-5 -translate-x-1/2 translate-y-1/2">
+      {active
+        ? <path key="on" d={starPath(0, 0, 10)} className="star-grow fill-hot-pink" />
+        : <circle r={2.5} className="fill-girly-purple transition group-hover:fill-light-pink" />}
+    </svg>
+  );
+}
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname() ?? "";
+  const { data: session, status } = useSession();
+  const { t } = useI18n();
+
+  if (hidesChrome(pathname)) return null;
+
+  const links = (["map", "events", "projects", "community"] as const).map((key) => ({ key, href: `/${key}` }));
+  const inDiscover = pathname.startsWith("/quiz") || discover.some((d) => isActive(pathname, d.href));
+  const user = session?.user;
+  const item = (active: boolean) =>
+    cn("group relative flex h-10 items-center gap-1 whitespace-nowrap rounded-md px-3 text-base font-semibold transition xl:px-5", ring, active ? "text-cream" : "text-lilac hover:text-cream");
+  const accountItem = "flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold hover:bg-lilac-soft";
+
+  return (
+    <header className="sticky top-0 z-50 border-b border-cream/10 bg-dark-purple text-cream">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Link href="/home" onClick={() => setOpen(false)} className={cn("flex shrink-0 items-center gap-2 rounded-md", ring)}>
+          <Image src="/logoBlanco.png" alt="" width={44} height={44} priority />
+          <span className="font-heading text-lg font-bold lg:max-xl:sr-only">+Mujeres STEM</span>
+        </Link>
+
+        <nav aria-label={t("site.nav.main")} className="relative hidden h-16 items-center lg:flex">
+          <span aria-hidden className="absolute inset-x-10 bottom-3 h-px bg-girly-purple/50" />
+          <Dropdown className={item(inDiscover)} panelClass="left-0 w-[340px]"
+            trigger={(isOpen) => <>{t("site.nav.discover")} <ChevronDown size={16} aria-hidden className={cn("transition", isOpen && "rotate-180")} /><Marker active={inDiscover} /></>}>
+            <DiscoverLinks pathname={pathname} />
+          </Dropdown>
+          {links.map(({ key, href }) => {
+            const active = isActive(pathname, href);
+            return <Link key={href} href={href} aria-current={active ? "page" : undefined} className={item(active)}>{t(`site.nav.${key}`)}<Marker active={active} /></Link>;
+          })}
+        </nav>
 
         <div className="flex items-center gap-3">
-          {/* Language switch */}
-          <div className="flex items-center gap-1 shrink-0 border border-girly-purple rounded-full px-1 py-1 bg-white">
-            <button
-              onClick={() => setLocale("es")}
-              className={`px-3 py-1 rounded-full text-sm font-semibold transition ${
-                locale === "es"
-                  ? "bg-girly-purple text-white"
-                  : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-            >
-              ES
-            </button>
-            <button
-              onClick={() => setLocale("en")}
-              className={`px-3 py-1 rounded-full text-sm font-semibold transition ${
-                locale === "en"
-                  ? "bg-girly-purple text-white"
-                  : "text-dark-purple hover:bg-girly-purple/10"
-              }`}
-            >
-              EN
-            </button>
-          </div>
-
-          {/* Login icon (no session) / Account bubble (session) */}
-          {session?.user ? (
-            <Link
-              href="/profile"
-              className="w-9 h-9 rounded-full bg-linear-to-br from-strong-purple to-girly-purple flex items-center justify-center hover:from-girly-purple hover:to-hot-pink transition-all duration-300 shadow-sm"
-              aria-label={t("nav.myProfile")}
-            >
-              <User className="w-4.5 h-4.5 text-white" />
-            </Link>
-          ) : (
-            <button
-              onClick={() => setShowAuthModal(true)}
-              className="w-9 h-9 rounded-full border-2 border-girly-purple flex items-center justify-center text-girly-purple hover:bg-girly-purple/10 transition-all duration-300"
-              aria-label="Log in"
-            >
-              <LogIn className="w-4.5 h-4.5" />
-            </button>
-          )}
+          <div className="hidden sm:block"><LanguageSwitch onDark /></div>
+          {user ? (
+            <Dropdown label={t("site.nav.accountMenu")} className={cn("rounded-full ring-2 ring-light-pink ring-offset-2 ring-offset-dark-purple", ring)} panelClass="right-0 w-60"
+              trigger={() => <UserAvatar user={{ id: user.id, username: user.name }} size={36} linked={false} />}>
+              <p className="truncate px-3 py-2 text-sm text-ink-soft">{user.name}</p>
+              <Link href="/profile" className={accountItem}><UserRound size={18} className="text-strong-purple" aria-hidden /> {t("site.nav.account")}</Link>
+              {user.isAdmin && <Link href="/admin/accounts" className={accountItem}><ShieldCheck size={18} className="text-strong-purple" aria-hidden /> {t("site.nav.admin")}</Link>}
+              <button onClick={() => signOut({ callbackUrl: "/home" })} className={accountItem}><LogOut size={18} className="text-strong-purple" aria-hidden /> {t("site.nav.logout")}</button>
+            </Dropdown>
+          ) : status === "unauthenticated" ? (
+            <div className="hidden items-center gap-2 lg:flex">
+              <Link href="/login" className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold hover:bg-cream/10", ring)}>{t("site.nav.login")}</Link>
+              <Link href="/register" className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-cream px-5 font-semibold text-dark-purple transition hover:bg-lilac", ring)}>{t("site.nav.signup")}</Link>
+            </div>
+          ) : null}
+          <button className={cn("-mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-cream/10 lg:hidden", ring)}
+            onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? t("site.nav.close") : t("site.nav.menu")}>
+            {open ? <X /> : <Menu />}
+          </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
-      <div
-        className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${mobileOpen ? "max-h-80 opacity-100 mt-4" : "max-h-0 opacity-0"}`}
-      >
-        <nav className="flex flex-col gap-2 pb-4">
-          {navLinks.map(({ label, href, highlight }) => (
-            <Link
-              key={href}
-              href={href}
-              onClick={() => setMobileOpen(false)}
-              className={
-                highlight
-                  ? "inline-flex items-center gap-2 justify-center px-4 py-3 rounded-full bg-linear-to-br from-strong-purple via-strong-purple to-girly-purple text-white font-semibold text-base transition-all duration-500 shadow-md"
-                  : "px-4 py-3 rounded-full text-base font-semibold text-strong-purple hover:bg-girly-purple/10 transition-colors"
-              }
-            >
-              {label}
-              {highlight && (
-                <Image
-                  src="/quiz-icon.svg"
-                  alt="quiz icon"
-                  width={18}
-                  height={18}
-                  className="object-contain relative -top-0.5"
-                />
-              )}
-            </Link>
-          ))}
-          {session?.user ? (
-            <Link
-              href="/profile"
-              onClick={() => setMobileOpen(false)}
-              className="px-4 py-3 rounded-full text-base font-semibold text-strong-purple hover:bg-girly-purple/10 transition-colors flex items-center gap-2"
-            >
-              <User className="w-5 h-5" />
-              {t("nav.myProfile")}
-            </Link>
-          ) : (
-            <button
-              onClick={() => {
-                setMobileOpen(false);
-                setShowAuthModal(true);
-              }}
-              className="px-4 py-3 rounded-full text-base font-semibold text-strong-purple hover:bg-girly-purple/10 transition-colors flex items-center gap-2 w-full text-left"
-            >
-              <LogIn className="w-5 h-5" />
-              {t("auth.logIn")}
-            </button>
+      {/* Las demás secciones ya están en la barra inferior. */}
+      {open && (
+        <div id="mobile-menu" className="rise-in max-h-[calc(100dvh-8rem)] overflow-y-auto border-t border-cream/10 px-3 pb-6 pt-3 lg:hidden">
+          <nav aria-label={t("site.nav.discover")}><DiscoverLinks pathname={pathname} onDark onPick={() => setOpen(false)} /></nav>
+          {status === "unauthenticated" && (
+            <div className="mt-4 grid grid-cols-2 gap-3 px-1">
+              <Link href="/login" onClick={() => setOpen(false)} className={button("onDark")}>{t("site.nav.login")}</Link>
+              <Link href="/register" onClick={() => setOpen(false)} className={button("highlight")}>{t("site.nav.signup")}</Link>
+            </div>
           )}
-        </nav>
-      </div>
-
-      <AuthModal
-        open={showAuthModal}
-        onClose={() => setShowAuthModal(false)}
-        onSuccess={() => setShowAuthModal(false)}
-      />
+          <div className="mt-5 flex px-1 sm:hidden"><LanguageSwitch onDark /></div>
+        </div>
+      )}
     </header>
   );
 }

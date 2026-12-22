@@ -83,7 +83,7 @@ function EventMenu({
         <MoreHorizontal size={16} />
       </button>
       {open && (
-        <div className="absolute right-0 mt-1 z-30 w-44 rounded-xl border border-[#E5E0D9] bg-white shadow-lg overflow-hidden">
+        <div className="absolute right-0 mt-1 z-30 w-44 rounded-xl border border-line bg-white shadow-lg overflow-hidden">
           <button
             type="button"
             className={item}
@@ -223,14 +223,14 @@ export function EventsList({
   const chipClass = (active: boolean) =>
     `px-3 py-1 rounded-full text-xs font-medium transition whitespace-nowrap ${
       active
-        ? "bg-girly-purple text-white"
-        : "bg-white border border-[#E5E0D9] text-dark-purple hover:text-hot-pink hover:bg-light-pink/20"
+        ? "bg-strong-purple text-white"
+        : "bg-white border border-line text-dark-purple hover:text-hot-pink hover:bg-light-pink/20"
     }`;
 
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-3xl font-bold text-dark-purple font-[family-name:var(--font-fredoka)]">
+        <h2 className="text-3xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)]">
           {t("events.title")}
         </h2>
         {canCreate && (
@@ -245,7 +245,7 @@ export function EventsList({
       </div>
 
       {loading && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-8 shadow-sm text-center">
+        <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
           <p className="text-girly-purple text-sm font-medium animate-pulse">
             {t("events.loadingEvents")}
           </p>
@@ -253,7 +253,7 @@ export function EventsList({
       )}
 
       {!loading && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-3 sm:p-4 shadow-sm space-y-3">
+        <div className="rounded-2xl bg-white border border-line p-3 sm:p-4 shadow-sm space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-dark-purple/50 mr-1 w-full sm:w-auto">
               {t("events.filterModality")}
@@ -304,14 +304,14 @@ export function EventsList({
               type="date"
               value={dateFrom}
               onChange={(e) => setDateFrom(e.target.value)}
-              className="rounded-lg border border-[#E5E0D9] bg-cream px-3 py-1.5 text-sm text-dark-purple focus:outline-none focus:ring-2 focus:ring-girly-purple"
+              className="rounded-lg border border-line bg-cream px-3 py-1.5 text-sm text-dark-purple focus:outline-none focus:ring-2 focus:ring-girly-purple"
             />
             <span className="text-dark-purple/40 text-sm">–</span>
             <input
               type="date"
               value={dateTo}
               onChange={(e) => setDateTo(e.target.value)}
-              className="rounded-lg border border-[#E5E0D9] bg-cream px-3 py-1.5 text-sm text-dark-purple focus:outline-none focus:ring-2 focus:ring-girly-purple"
+              className="rounded-lg border border-line bg-cream px-3 py-1.5 text-sm text-dark-purple focus:outline-none focus:ring-2 focus:ring-girly-purple"
             />
             {activeFilterCount > 0 && (
               <button
@@ -327,7 +327,7 @@ export function EventsList({
       )}
 
       {!loading && events.length === 0 && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-8 shadow-sm text-center">
+        <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
           <p className="text-dark-purple/50 text-sm">
             {t("events.noEvents")}
           </p>
@@ -335,7 +335,7 @@ export function EventsList({
       )}
 
       {!loading && events.length > 0 && filtered.length === 0 && (
-        <div className="rounded-2xl bg-white border border-[#E5E0D9] p-8 shadow-sm text-center">
+        <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
           <p className="text-dark-purple/50 text-sm">
             {t("events.noFilteredEvents")}
           </p>
@@ -357,7 +357,7 @@ export function EventsList({
             return (
               <div
                 key={event.id}
-                className="rounded-2xl bg-white border border-[#E5E0D9] p-5 shadow-sm space-y-3"
+                className="rounded-2xl bg-white border border-line p-5 shadow-sm space-y-3"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1 flex-1">
@@ -458,7 +458,7 @@ export function EventsList({
                   </span>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5E0D9]/50">
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-line/50">
                   {event.estado !== "CANCELADO" && !isCreator && (
                     <button
                       onClick={() => handleAttend(event.id)}
@@ -468,10 +468,10 @@ export function EventsList({
                       }
                       className={`px-4 py-1.5 rounded-full text-sm font-semibold transition ${
                         isAttending
-                          ? "border-2 border-[#E5E0D9] text-dark-purple/60 hover:border-hot-pink hover:text-hot-pink"
+                          ? "border-2 border-line text-dark-purple/60 hover:border-hot-pink hover:text-hot-pink"
                           : isFull
                             ? "bg-light-pink/30 text-dark-purple/40"
-                            : "bg-girly-purple text-white hover:bg-strong-purple"
+                            : "bg-strong-purple text-white hover:bg-purple-hover"
                       }`}
                     >
                       {loadingAttend === event.id
@@ -498,7 +498,7 @@ export function EventsList({
           {filteredPast.map((event) => (
             <div
               key={event.id}
-              className="rounded-2xl bg-white/60 border border-[#E5E0D9]/50 p-5 shadow-sm space-y-2 opacity-70"
+              className="rounded-2xl bg-white/60 border border-line/50 p-5 shadow-sm space-y-2 opacity-70"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -544,7 +544,7 @@ export function EventsList({
           {filteredCancelled.map((event) => (
             <div
               key={event.id}
-              className="rounded-2xl bg-white border border-[#E5E0D9] p-5 shadow-sm space-y-2"
+              className="rounded-2xl bg-white border border-line p-5 shadow-sm space-y-2"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2 flex-wrap">
