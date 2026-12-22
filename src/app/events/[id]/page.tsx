@@ -76,9 +76,9 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             <p className="mt-1 font-semibold uppercase text-strong-purple">{month}</p>
           </div>
         }
-        tags={<><Tag>{t(modalityKey(event.modality))}</Tag>{isCancelled(event) && <Tag tone="danger">{t("site.events.cancelledTag")}</Tag>}</>}
         title={event.title}
-        lead={[formatEventDate(event.date, locale), event.hour].filter(Boolean).join(", ")}
+        meta={[{ Icon: Clock, text: event.hour }, { Icon: MapPin, text: event.location }, { Icon: Users, text: t(modalityKey(event.modality)) }]}
+        badge={isCancelled(event) && <Tag tone="danger" large>{t("site.events.cancelledTag")}</Tag>}
         image={eventImage(event)}
         imageIsPhoto={Boolean(event.imageUrl)}
         aside={

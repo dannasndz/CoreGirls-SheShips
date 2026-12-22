@@ -21,7 +21,7 @@ const site: SiteTexts = {
   },
   home: {
     title: "Find the women doing STEM at UABC",
-    subtitle: "See the academics at each campus, sign up for events and join projects looking for members.",
+    subtitle: "Meet the women who have already paved the way, and find who to continue yours with.",
     explore: "Explore the map",
     eventsTitle: "Upcoming events", eventsText: "Workshops, talks and meetups organized by the community.",
     eventsAll: "See all events", eventsEmpty: "No events scheduled yet.",

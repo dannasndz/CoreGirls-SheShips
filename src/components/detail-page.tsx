@@ -4,19 +4,22 @@ import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, type LucideIcon } from "lucide-react";
-import { Card, Container, starPath } from "@/components/ds";
+import { Card, Container } from "@/components/ds";
 import { cn } from "@/lib/utils";
 
 /** Marco compartido por el detalle de eventos y el de proyectos. */
 export function DetailPage({
-  back, menu, tags, tile, title, lead, image, imageIsPhoto, aside, children,
+  back, menu, tile, title, meta, chips, badge, image, imageIsPhoto, aside, children,
 }: {
   back: { href: string; label: string };
   menu?: ReactNode;
-  tags: ReactNode;
   tile?: ReactNode;
   title: string;
-  lead?: string;
+  /** Lo esencial en una línea, cada dato con su ícono. */
+  meta: { Icon: LucideIcon; text: string | null | undefined }[];
+  chips?: ReactNode;
+  /** Estado, sobre la esquina de la imagen. */
+  badge?: ReactNode;
   image: string;
   imageIsPhoto: boolean;
   aside: ReactNode;
@@ -36,14 +39,19 @@ export function DetailPage({
             <div className="flex min-w-0 items-start gap-4 sm:gap-6">
               {tile}
               <div className="min-w-0">
-                <div className="flex flex-wrap gap-2">{tags}</div>
-                <h1 className="mt-3 break-words text-3xl font-bold leading-tight text-cream sm:text-5xl">{title}</h1>
-                {lead && <p className="mt-4 text-lg text-lilac first-letter:uppercase sm:text-xl">{lead}</p>}
+                <h1 className="break-words text-3xl font-bold leading-tight text-cream sm:text-5xl">{title}</h1>
+                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-lg text-lilac">
+                  {meta.filter((m) => m.text).map(({ Icon, text }) => (
+                    <li key={text} className="flex items-center gap-2"><Icon size={20} className="shrink-0 text-light-pink" aria-hidden /> <span className="first-letter:uppercase">{text}</span></li>
+                  ))}
+                </ul>
+                {chips && <div className="mt-5 flex flex-wrap gap-2">{chips}</div>}
               </div>
             </div>
             <div className="relative aspect-[16/9] overflow-hidden rounded-[20px] bg-lilac lg:aspect-[16/10]">
               <Image src={image} alt="" fill priority unoptimized={image.startsWith("http")} sizes="(min-width: 1024px) 440px, 100vw"
                 className={cn("object-cover", !imageIsPhoto && "object-[50%_32%]")} />
+              {badge && <div className="absolute left-4 top-4 flex">{badge}</div>}
             </div>
           </div>
         </Container>
@@ -81,24 +89,16 @@ export function Facts({ items }: { items: { Icon: LucideIcon; label: string; val
   );
 }
 
-/** Cada lugar es una estrella: encendida si está ocupada. Con cupos grandes se usa una barra. */
+/** Lugares ocupados del cupo, en una barra delgada. */
 export function Spots({ taken, total, label }: { taken: number; total: number | null; label: string }) {
   return (
     <div>
-      {total != null && (total <= 30 ? (
-        <div className="mb-2 flex flex-wrap gap-1" aria-hidden>
-          {Array.from({ length: total }, (_, i) => (
-            <svg key={i} viewBox="0 0 24 24" className="h-6 w-6">
-              <path d={starPath(12, 12, 11)} strokeWidth={1.5} className={i < taken ? "fill-hot-pink stroke-hot-pink" : "fill-lilac-soft stroke-girly-purple"} />
-            </svg>
-          ))}
-        </div>
-      ) : (
-        <div className="mb-2 h-2.5 overflow-hidden rounded-full bg-lilac" aria-hidden>
+      <p className="font-semibold text-dark-purple">{label}</p>
+      {total != null && (
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-lilac" aria-hidden>
           <div className="h-full rounded-full bg-hot-pink" style={{ width: `${Math.min((taken / total) * 100, 100)}%` }} />
         </div>
-      ))}
-      <p className="font-semibold text-dark-purple">{label}</p>
+      )}
     </div>
   );
 }

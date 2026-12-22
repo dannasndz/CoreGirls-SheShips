@@ -226,7 +226,20 @@
   transform-origin: center;
 }
 
+/* Portada: el contorno del mapa se traza y los campus se unen */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(28px); }
+}
+@keyframes hero-draw {
+  from { fill-opacity: 0; stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+.hero-rise { animation: hero-rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.hero-draw { animation: hero-draw 2s cubic-bezier(0.5, 0, 0.2, 1) backwards; }
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-rise,
+  .hero-draw,
   .star-grow,
   .rise-in,
   .star-twinkle,

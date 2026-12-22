@@ -122,7 +122,7 @@ export function DetailSkeleton() {
           <Container>
             <Skeleton className="my-3 h-5 w-36 opacity-25" />
             <div className="mt-4 grid items-center gap-8 lg:grid-cols-[1fr_440px] lg:gap-14">
-              <div><Skeleton className="h-6 w-24 opacity-25" /><Skeleton className="mt-4 h-10 w-4/5 opacity-25" /><Skeleton className="mt-4 h-6 w-1/2 opacity-25" /></div>
+              <div><Skeleton className="h-10 w-4/5 opacity-25" /><Skeleton className="mt-5 h-6 w-1/2 opacity-25" /><Skeleton className="mt-5 h-7 w-40 opacity-25" /></div>
               <Skeleton className="aspect-[16/9] rounded-[20px] opacity-25 lg:aspect-[16/10]" />
             </div>
           </Container>

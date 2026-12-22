@@ -20,7 +20,7 @@ const site = {
   },
   home: {
     title: "Encuentra a las mujeres que hacen STEM en UABC",
-    subtitle: "Ubica a las académicas de cada campus, inscríbete a eventos y súmate a proyectos que buscan integrantes.",
+    subtitle: "Conoce a las mujeres que ya abrieron camino y encuentra con quién seguir el tuyo.",
     explore: "Explorar el mapa",
     eventsTitle: "Próximos eventos", eventsText: "Talleres, charlas y encuentros organizados por la comunidad.",
     eventsAll: "Ver todos los eventos", eventsEmpty: "Todavía no hay eventos programados.",

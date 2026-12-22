@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { CalendarDays, Check, CheckCircle2, Clock, Heart, MapPin, Megaphone, Pencil, Users, X } from "lucide-react";
-import { button, Tag } from "@/components/ds";
+import { button } from "@/components/ds";
 import { DetailSkeleton } from "@/components/ds/skeleton";
 import { DetailPage, DetailSection, Facts, Spots } from "@/components/detail-page";
 import { useErrorDialog } from "@/components/error-dialog";
@@ -19,6 +19,8 @@ import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
 import { localDay } from "@/lib/local-time";
 import { canExpressInterest, canManageProject, projectEstado } from "@/lib/projects-validation";
+
+const chip = "rounded-full border border-girly-purple px-3 py-1 text-sm font-semibold text-lilac";
 
 export default function ProjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -70,9 +72,10 @@ export default function ProjectPage({ params }: { params: Promise<{ id: string }
       <DetailPage
         back={{ href: "/projects", label: t("site.projects.back") }}
         menu={mine && <button onClick={() => setEditing(true)} className={button("onDark")}><Pencil size={16} aria-hidden /> {t("site.projects.edit")}</button>}
-        tags={<><ProjectStatus estado={project.estado} />{project.areasSTEM.map((a) => <Tag key={a}>{t(`site.area.${a}`)}</Tag>)}</>}
         title={project.nombre}
-        lead={[project.lugar, modality].filter(Boolean).join(", ")}
+        meta={[{ Icon: MapPin, text: project.lugar }, { Icon: Users, text: modality }]}
+        chips={project.areasSTEM.length > 0 && project.areasSTEM.map((a) => <span key={a} className={chip}>{t(`site.area.${a}`)}</span>)}
+        badge={<ProjectStatus estado={project.estado} large />}
         image={projectImage(project)}
         imageIsPhoto={Boolean(cover)}
         aside={

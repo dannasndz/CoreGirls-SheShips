@@ -7,12 +7,12 @@ import type { ProjectData } from "@/app/community/_components/helpers";
 import { useI18n } from "@/lib/i18n";
 import { projectEstado } from "@/lib/projects-validation";
 
-export function ProjectStatus({ estado }: { estado: string }) {
+export function ProjectStatus({ estado, large }: { estado: string; large?: boolean }) {
   const { t } = useI18n();
   const key = projectEstado(estado);
   const known = ["abierto", "en_progreso", "cerrado"].includes(key);
   return (
-    <Tag tone={estado === "abierto" ? "ok" : estado === "en_progreso" ? "lilac" : "neutral"}>
+    <Tag large={large} tone={estado === "abierto" ? "ok" : estado === "en_progreso" ? "lilac" : "neutral"}>
       {known ? t(`projects.estados.${key}`) : estado}
     </Tag>
   );

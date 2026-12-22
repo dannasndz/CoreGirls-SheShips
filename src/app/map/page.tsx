@@ -9,7 +9,7 @@ import { button, Card, chip, Container, Notice, Tag } from "@/components/ds";
 import { ProjectStatus } from "@/components/project-card";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { api } from "@/lib/api-client";
-import { AREAS, CAMPUSES, countByCampus, filterReferentes, type AreaKey, type CampusKey, type Referente } from "@/lib/referentes";
+import { AREAS, CAMPUSES, countByCampus, filterReferentes, isCampus, type AreaKey, type CampusKey, type Referente } from "@/lib/referentes";
 import { RowsSkeleton } from "@/components/ds/skeleton";
 import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
@@ -32,6 +32,9 @@ export default function MapPage() {
     api<Referente[]>("/api/referentes").then((r) => {
       setFailed(!r.ok);
       if (r.data) setList(r.data);
+      // La portada enlaza a cada campus con /map#ENSENADA.
+      const wanted = window.location.hash.slice(1);
+      if (isCampus(wanted)) setCampus(wanted);
     });
   }, [attempt]);
 

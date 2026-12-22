@@ -4,8 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
-import { BcMap } from "@/components/bc-map";
-import { button, Container, Notice, starPath } from "@/components/ds";
+import { button, Container, Notice } from "@/components/ds";
 import { EventCard } from "@/components/event-card";
 import { ProjectCard } from "@/components/project-card";
 import type { EventData, ProjectData } from "@/app/community/_components/helpers";
@@ -13,15 +12,14 @@ import { roleModels as roleModelsEn } from "@/data/roleModels";
 import { roleModelsEs } from "@/data/roleModels.es";
 import { api } from "@/lib/api-client";
 import { isCancelled, isPast } from "@/lib/events-filter";
-import { countByCampus, type Referente } from "@/lib/referentes";
 import { EventCardsSkeleton, ProjectCardsSkeleton } from "@/components/ds/skeleton";
 import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { HomeHero } from "./HomeHero";
 
 const PIONEERS = ["Julieta Fierro", "Silvia Torres-Peimbert", "Helia Bravo Hollis", "Evangelina Villegas"];
 const STEM = [["/science-card.png", "CIENCIA"], ["/tech-card.png", "TECNOLOGIA"], ["/engineer-card.png", "INGENIERIA"], ["/math-card.png", "MATEMATICAS"]];
-const SKY = [[60, 90, 6], [180, 40, 4], [470, 60, 5], [620, 120, 4], [760, 50, 7], [520, 330, 6], [860, 260, 5], [700, 420, 4]];
 
 function Heading({ title, text, action }: { title: string; text: string; action?: ReactNode }) {
   return (
@@ -40,7 +38,6 @@ export default function HomeContent() {
   const { status } = useSession();
   const [events, setEvents] = useState<EventData[] | null | undefined>() // null: no se pudo cargar;
   const [projects, setProjects] = useState<ProjectData[] | null | undefined>();
-  const [referentes, setReferentes] = useState<Referente[] | null>(null);
 
   const loadEvents = useCallback(() => {
     api<EventData[]>("/api/events").then((r) =>
@@ -53,7 +50,6 @@ export default function HomeContent() {
   useEffect(() => {
     loadEvents();
     loadProjects();
-    api<Referente[]>("/api/referentes").then((r) => setReferentes(r.data ?? []));
   }, [loadEvents, loadProjects]);
 
   const models = locale === "es" ? roleModelsEs : roleModelsEn;
@@ -62,24 +58,7 @@ export default function HomeContent() {
 
   return (
     <main className="bg-cream">
-      <section className="relative overflow-hidden bg-dark-purple text-cream">
-        <svg viewBox="0 0 900 480" preserveAspectRatio="xMidYMid slice" aria-hidden className="absolute inset-0 hidden h-full w-full lg:block">
-          {SKY.map(([x, y, r]) => (
-            <path key={`${x}-${y}`} d={starPath(x, y, r)} className="star-twinkle fill-girly-purple" style={{ animationDelay: `${x % 5}s` }} />
-          ))}
-        </svg>
-        <Container className="relative grid items-center gap-6 lg:min-h-[620px] lg:grid-cols-2">
-          <div className="pt-14 lg:py-20">
-            <h1 className="text-4xl font-bold leading-[1.08] text-cream sm:text-5xl xl:text-6xl">{t("site.home.title")}</h1>
-            <p className="mt-5 max-w-xl text-xl text-lilac">{t("site.home.subtitle")}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/map" className={button("highlight")}>{t("site.home.explore")}</Link>
-              {guest && <Link href="/register" className={button("onDark")}>{t("site.nav.signup")}</Link>}
-            </div>
-          </div>
-          <BcMap dark counts={countByCampus(referentes ?? [])} className={cn("mx-auto h-[380px] w-full sm:h-[460px] lg:my-6 lg:h-[572px]", !referentes && "animate-pulse motion-reduce:animate-none")} />
-        </Container>
-      </section>
+      <HomeHero guest={guest} />
 
       <section className="py-16 sm:py-20">
         <Container>

@@ -40,7 +40,7 @@ export function Card({ children, className }: { children: ReactNode; className?:
   return <div className={cn("rounded-[20px] border border-line bg-white p-5 sm:p-6", className)}>{children}</div>;
 }
 
-export function Tag({ children, tone = "lilac" }: { children: ReactNode; tone?: "lilac" | "ok" | "danger" | "neutral" }) {
+export function Tag({ children, tone = "lilac", large }: { children: ReactNode; tone?: "lilac" | "ok" | "danger" | "neutral"; large?: boolean }) {
   const tones = {
     lilac: "bg-lilac text-strong-purple",
     ok: "border border-ok bg-white text-ok",
@@ -48,7 +48,7 @@ export function Tag({ children, tone = "lilac" }: { children: ReactNode; tone?: 
     neutral: "bg-line text-dark-purple",
   };
   return (
-    <span className={cn("inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[tone])}>
+    <span className={cn("inline-flex shrink-0 items-center rounded-full font-semibold", large ? "px-4 py-1.5 text-sm" : "px-2.5 py-0.5 text-xs", tones[tone])}>
       {children}
     </span>
   );
