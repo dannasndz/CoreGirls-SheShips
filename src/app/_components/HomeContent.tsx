@@ -17,6 +17,7 @@ import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { HomeHero } from "./HomeHero";
+import { StemGap } from "./StemGap";
 
 const PIONEERS = ["Julieta Fierro", "Silvia Torres-Peimbert", "Helia Bravo Hollis", "Evangelina Villegas"];
 const STEM = [["/science-card.png", "CIENCIA"], ["/tech-card.png", "TECNOLOGIA"], ["/engineer-card.png", "INGENIERIA"], ["/math-card.png", "MATEMATICAS"]];
@@ -59,6 +60,7 @@ export default function HomeContent() {
   return (
     <main className="bg-cream">
       <HomeHero guest={guest} />
+      <StemGap />
 
       <section className="py-16 sm:py-20">
         <Container>

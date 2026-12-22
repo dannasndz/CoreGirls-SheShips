@@ -36,6 +36,15 @@ const site: SiteTexts = {
     closingTitle: "Find other STEM women at UABC",
     closingText: "Create your account as a student, academic or alumna.",
   },
+  gap: {
+    title: "We're the majority at university, but not in STEM",
+    text: "In Mexico, only one in three STEM students is a woman. In the sciences we're already half; in engineering and technology there's still a long way to go.",
+    pay: "Studying STEM opens doors: women graduates earn 7.4% more on average than other professional women. Even so, the pay gap with men in the field is 15%.",
+    chart: "Women per 100 students",
+    all: "All university programs", science: "Natural sciences, mathematics and statistics",
+    engineering: "Engineering, manufacturing and construction", tech: "Information technology",
+    half: "The line marks one half. 2024-2025 school year.", source: "Source: IMCO, 2026",
+  },
   campus: {
     ENSENADA: "Ensenada", MEXICALI: "Mexicali", TECATE: "Tecate", TIJUANA: "Tijuana",
     PLAYAS_DE_ROSARITO: "Playas de Rosarito", SAN_QUINTIN: "San Quintín", SAN_FELIPE: "San Felipe",

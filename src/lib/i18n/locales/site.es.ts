@@ -35,6 +35,15 @@ const site = {
     closingTitle: "Encuentra a otras mujeres STEM UABC",
     closingText: "Crea tu cuenta como alumna, académica o egresada.",
   },
+  gap: {
+    title: "Somos mayoría en la universidad, pero no en STEM",
+    text: "En México, solo una de cada tres personas que estudian una carrera STEM es mujer. En ciencias ya somos la mitad; en ingeniería y tecnología todavía falta mucho.",
+    pay: "Estudiar STEM abre puertas: sus egresadas ganan en promedio 7.4% más que las demás profesionistas. Aun así, la brecha salarial con los hombres del área es de 15%.",
+    chart: "Mujeres por cada 100 estudiantes",
+    all: "Toda la universidad", science: "Ciencias naturales, matemáticas y estadística",
+    engineering: "Ingeniería, manufactura y construcción", tech: "Tecnologías de la información",
+    half: "La línea marca la mitad. Ciclo 2024-2025.", source: "Fuente: IMCO, 2026",
+  },
   campus: {
     ENSENADA: "Ensenada", MEXICALI: "Mexicali", TECATE: "Tecate", TIJUANA: "Tijuana",
     PLAYAS_DE_ROSARITO: "Playas de Rosarito", SAN_QUINTIN: "San Quintín", SAN_FELIPE: "San Felipe",
