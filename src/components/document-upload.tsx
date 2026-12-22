@@ -7,11 +7,13 @@ import { button } from "@/components/ds";
 import { DOCUMENT_MAX_BYTES, DOCUMENT_TYPES } from "@/lib/account";
 import { api } from "@/lib/api-client";
 import { uploadFile } from "@/lib/blob-upload";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 export function DocumentUpload({ onDone }: { onDone: () => void }) {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const { data: session } = useSession();
   const [file, setFile] = useState<File | null>(null);
   const [error, setError] = useState("");
@@ -34,7 +36,7 @@ export function DocumentUpload({ onDone }: { onDone: () => void }) {
       if (!res.ok) throw new Error(res.error ?? "document");
       onDone();
     } catch {
-      setError("upload");
+      showError("upload");
     } finally {
       setSending(false);
     }

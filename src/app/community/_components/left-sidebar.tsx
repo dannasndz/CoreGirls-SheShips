@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Plus, Users } from "lucide-react";
 import { Card } from "@/components/ds";
+import { ItemsSkeleton } from "@/components/ds/skeleton";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { GroupData } from "./helpers";
@@ -10,7 +11,7 @@ import { UserAvatar } from "./user-avatar";
 
 interface LeftSidebarProps {
   user: { id: string; name: string; userType: string };
-  groups: GroupData[];
+  groups: GroupData[] | null | undefined; // undefined: cargando, null: no se pudo cargar
   topics: string[];
   activeTopic: string | null;
   onTopic: (topic: string | null) => void;
@@ -47,7 +48,7 @@ export function LeftSidebar({ user, groups, topics, activeTopic, onTopic, onCrea
           <h2 className="text-lg font-bold text-dark-purple">{t("site.community.groups")}</h2>
           <button onClick={onCreateGroup} aria-label={t("community.newGroup")} className="rounded-full p-2 text-strong-purple hover:bg-lilac-soft"><Plus size={18} /></button>
         </div>
-        {groups.length === 0 ? <p className="text-sm text-ink-soft">{t("sidebar.noGroups")}</p> : (
+        {groups === undefined ? <ItemsSkeleton /> : groups === null ? <p className="text-sm text-ink-soft">{t("site.common.loadError")}</p> : groups.length === 0 ? <p className="text-sm text-ink-soft">{t("sidebar.noGroups")}</p> : (
           <ul>
             {groups.slice(0, 6).map((g) => (
               <li key={g.id}>

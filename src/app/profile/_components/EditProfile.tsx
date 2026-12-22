@@ -8,6 +8,7 @@ import { button, Card, Container, starPath } from "@/components/ds";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { api } from "@/lib/api-client";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { isUabcComplete, toProfileForm, toProfilePayload, validateProfileForm, type ProfileForm, type ProfileFormErrors } from "@/lib/profile-form";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,7 @@ import { todayISO, type ProfileData } from "./types";
 
 export function EditProfile({ initial }: { initial: ProfileData }) {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
   const [profile, setProfile] = useState(initial);
   const [saved, setSaved] = useState(() => toProfileForm(initial));
@@ -77,7 +79,10 @@ export function EditProfile({ initial }: { initial: ProfileData }) {
     if (first) return (first as HTMLElement).focus();
     setState("saving");
     const res = await api<ProfileData>("/api/profile", "PUT", toProfilePayload(form, type));
-    if (!res.ok || !res.data) return setState("error");
+    if (!res.ok || !res.data) {
+      setState("error");
+      return showError(res);
+    }
     const fresh = toProfileForm(res.data);
     setSaved(fresh);
     setForm(fresh);

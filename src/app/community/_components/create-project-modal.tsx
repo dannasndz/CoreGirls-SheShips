@@ -18,6 +18,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ProjectCard } from "@/components/project-card";
+import { ItemsSkeleton } from "@/components/ds/skeleton";
+import { useErrorDialog } from "@/components/error-dialog";
+import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
 import { uploadFile } from "@/lib/blob-upload";
 import {
@@ -25,6 +28,7 @@ import {
   PROJECT_MODALIDADES,
   PROJECT_AREAS,
   IMAGENES_MAX,
+  projectEstado,
 } from "@/lib/projects-validation";
 import { ProjectData, ProjectUser } from "./helpers";
 
@@ -56,6 +60,7 @@ export function CreateProjectModal({
   editProject,
 }: ProjectFormModalProps) {
   const { t, locale } = useI18n();
+  const showError = useErrorDialog();
   const isEdit = !!editProject;
 
   const [nombre, setNombre] = useState("");
@@ -71,7 +76,7 @@ export function CreateProjectModal({
   const [imagenes, setImagenes] = useState<string[]>([]);
   const [encargadas, setEncargadas] = useState<ProjectUser[]>([]);
 
-  const [options, setOptions] = useState<ProjectUser[]>([]);
+  const [options, setOptions] = useState<ProjectUser[] | null>(null);
   const [search, setSearch] = useState("");
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -101,7 +106,7 @@ export function CreateProjectModal({
       setNombre(editProject.nombre);
       setDescripcion(editProject.descripcion);
       setPerfilInteresadas(editProject.perfilInteresadas ?? "");
-      setEstado(editProject.estado as Estado);
+      setEstado(projectEstado(editProject.estado) as Estado);
       setLugar(editProject.lugar ?? "");
       setModalidad((editProject.modalidad as Modalidad) ?? "presencial");
       setCupoMaximo(editProject.cupoMaximo ? String(editProject.cupoMaximo) : "");
@@ -124,10 +129,10 @@ export function CreateProjectModal({
     fetch("/api/users?types=ACADEMICA,EGRESADA&limit=50")
       .then((res) => res.json())
       .then((data) => {
-        if (active && data.data) setOptions(data.data as ProjectUser[]);
+        if (active) setOptions((data.data ?? []) as ProjectUser[]);
       })
       .catch(() => {
-        // ignore
+        if (active) setOptions([]);
       });
     return () => {
       active = false;
@@ -179,7 +184,7 @@ export function CreateProjectModal({
       }
       setImagenes((prev) => [...prev, ...urls].slice(0, IMAGENES_MAX));
     } catch {
-      setError(t("projects.errorImage"));
+      showError("upload");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -221,22 +226,14 @@ export function CreateProjectModal({
       };
 
       const url = isEdit ? `/api/projects/${editProject.id}` : "/api/projects";
-      const res = await fetch(url, {
-        method: isEdit ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await api(url, isEdit ? "PUT" : "POST", payload);
 
       if (res.ok) {
         resetForm();
         onSaved();
         onClose();
-      } else {
-        const data = await res.json();
-        setError(data.error || t("projects.errorFailed"));
-      }
-    } catch {
-      setError(t("projects.errorGeneric"));
+      } else if (res.status === 400 && res.error) setError(res.error); // un dato por corregir: junto al formulario
+      else showError(res);
     } finally {
       setSaving(false);
     }
@@ -250,7 +247,7 @@ export function CreateProjectModal({
   const inputClass =
     "w-full rounded-lg border border-line bg-cream px-3 py-2 text-dark-purple placeholder:text-dark-purple/40 focus:outline-none focus:ring-2 focus:ring-girly-purple text-sm";
 
-  const filteredOptions = options.filter((u) => {
+  const filteredOptions = (options ?? []).filter((u) => {
     if (encargadas.some((e) => e.id === u.id)) return false;
     if (!search.trim()) return true;
     const q = search.toLowerCase();
@@ -387,7 +384,8 @@ export function CreateProjectModal({
                   />
                 </div>
                 <div className="max-h-48 overflow-y-auto space-y-1">
-                  {filteredOptions.length === 0 && (
+                  {!options && <ItemsSkeleton icon="" lines={2} />}
+                  {options && filteredOptions.length === 0 && (
                     <p className="text-xs text-dark-purple/40 px-2 py-1">
                       {t("projects.noUsersFound")}
                     </p>

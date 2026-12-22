@@ -8,10 +8,13 @@ import { button, Field } from "@/components/ds";
 import { PasswordInput } from "@/components/password-input";
 import { isValidPassword } from "@/lib/account";
 import { api } from "@/lib/api-client";
+import { AuthSkeleton } from "@/components/ds/skeleton";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 
 function Reset() {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const token = useSearchParams().get("token");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -23,8 +26,9 @@ function Reset() {
     setError("");
     setState("busy");
     const res = await api("/api/auth/reset", "POST", { token, password });
-    setState(res.ok ? "done" : res.error === "invalid_token" ? "invalid" : "idle");
-    if (!res.ok) setError("site.common.actionError");
+    const invalid = res.error === "invalid_token";
+    setState(res.ok ? "done" : invalid ? "invalid" : "idle");
+    if (!res.ok && !invalid) showError(res);
   };
 
   if (state === "done") {
@@ -57,5 +61,5 @@ function Reset() {
 }
 
 export default function ResetPasswordPage() {
-  return <AuthShell><Suspense><Reset /></Suspense></AuthShell>;
+  return <AuthShell><Suspense fallback={<AuthSkeleton fields={1} />}><Reset /></Suspense></AuthShell>;
 }

@@ -3,14 +3,17 @@
 import Link from "next/link";
 import { Users, Plus } from "lucide-react";
 import { GroupData } from "./helpers";
+import { GroupCardsSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 
 interface GroupsListProps {
-  groups: GroupData[];
+  groups: GroupData[] | null | undefined; // undefined: cargando, null: no se pudo cargar
   onCreateGroup: () => void;
+  onRetry: () => void;
 }
 
-export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
+export function GroupsList({ groups, onCreateGroup, onRetry }: GroupsListProps) {
   const { t } = useI18n();
 
   return (
@@ -28,7 +31,9 @@ export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
         </button>
       </div>
 
-      {groups.length === 0 && (
+      {groups === undefined && <GroupCardsSkeleton />}
+      {groups === null && <LoadError onRetry={onRetry} />}
+      {groups?.length === 0 && (
         <div className="rounded-[20px] bg-white border border-line p-8 text-center">
           <p className="text-ink-soft text-sm">
             {t("community.noGroups")}
@@ -37,7 +42,7 @@ export function GroupsList({ groups, onCreateGroup }: GroupsListProps) {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {groups.map((g) => (
+        {groups?.map((g) => (
           <Link
             key={g.id}
             href={`/community/groups/${g.id}`}

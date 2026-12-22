@@ -5,15 +5,17 @@ import { Briefcase, Loader2, Pencil, Plus, Trash2 } from "lucide-react";
 import { button, Field, inputClass } from "@/components/ds";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { api } from "@/lib/api-client";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { EditSection, iconButton } from "./EditSection";
 import { formatDateOnly, todayISO, type PracticeItem } from "./types";
 
 const EMPTY = { empresa: "", area: "", fechaInicio: "", fechaFin: "" };
-type Errors = Partial<Record<keyof typeof EMPTY | "form", string>>;
+type Errors = Partial<Record<keyof typeof EMPTY, string>>;
 
 export default function PracticesManager({ items, onItems }: { items: PracticeItem[]; onItems: (items: PracticeItem[]) => void }) {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const [editing, setEditing] = useState<string | null>(null); // "new" o el id
   const [form, setForm] = useState(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
@@ -40,7 +42,7 @@ export default function PracticesManager({ items, onItems }: { items: PracticeIt
     const res = await api<PracticeItem>(`/api/profile/practices${isNew ? "" : `/${editing}`}`, isNew ? "POST" : "PUT", { ...form, fechaFin: form.fechaFin || null });
     setBusy(false);
     const saved = res.data;
-    if (!res.ok || !saved) return setErrors({ form: t("site.profile.edit.saveError") });
+    if (!res.ok || !saved) return showError(res);
     onItems(isNew ? [saved, ...items] : items.map((p) => (p.id === saved.id ? saved : p)));
     setEditing(null);
   };
@@ -51,8 +53,7 @@ export default function PracticesManager({ items, onItems }: { items: PracticeIt
     if (res.ok) {
       onItems(items.filter((p) => p.id !== removing));
       if (editing === removing) setEditing(null);
-    }
-    setErrors(res.ok ? {} : { form: t("site.profile.edit.removeError") });
+    } else showError(res);
     setBusy(false);
     setRemoving(null);
   };
@@ -62,7 +63,7 @@ export default function PracticesManager({ items, onItems }: { items: PracticeIt
       <input
         id={`practice-${key}`} type={type} value={form[key]} className={inputClass}
         aria-invalid={Boolean(errors[key])} aria-describedby={`practice-${key}-msg`}
-        onChange={(e) => { setForm({ ...form, [key]: e.target.value }); setErrors({ ...errors, [key]: undefined, form: undefined }); }}
+        onChange={(e) => { setForm({ ...form, [key]: e.target.value }); setErrors({ ...errors, [key]: undefined }); }}
       />
     </Field>
   );
@@ -81,14 +82,12 @@ export default function PracticesManager({ items, onItems }: { items: PracticeIt
             {field("fechaInicio", t("profile.startDate"), "date")}
             {field("fechaFin", t("profile.endDate"), "date", t("profile.endDateHint"))}
           </div>
-          {errors.form && <p role="alert" className="mt-4 text-sm font-semibold text-danger">{errors.form}</p>}
           <div className="mt-5 flex flex-wrap gap-2">
             <button type="submit" disabled={busy} className={button("primary")}>{busy && <Loader2 size={18} className="animate-spin" aria-hidden />} {t(editing === "new" ? "profile.add" : "site.profile.edit.savePractice")}</button>
             <button type="button" disabled={busy} onClick={() => setEditing(null)} className={button("ghost")}>{t("profile.cancel")}</button>
           </div>
         </form>
       )}
-      {!editing && errors.form && <p role="alert" className="mb-4 text-sm font-semibold text-danger">{errors.form}</p>}
       {items.length === 0 ? <p className="text-ink-soft">{t("profile.noPractices")}</p> : (
         <ul className="divide-y divide-line">
           {items.map((p) => (

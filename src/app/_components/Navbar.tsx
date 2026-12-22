@@ -9,6 +9,7 @@ import { ChevronDown, Compass, LogOut, Menu, ShieldCheck, Sparkles, Telescope, U
 import { button, starPath } from "@/components/ds";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { hidesChrome, isActive } from "@/lib/chrome";
+import { Skeleton } from "@/components/ds/skeleton";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -157,7 +158,7 @@ export default function Navbar() {
               <Link href="/login" className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3 font-semibold hover:bg-cream/10", ring)}>{t("site.nav.login")}</Link>
               <Link href="/register" className={cn("inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-cream px-5 font-semibold text-dark-purple transition hover:bg-lilac", ring)}>{t("site.nav.signup")}</Link>
             </div>
-          ) : null}
+          ) : <Skeleton className="h-9 w-9 rounded-full bg-cream/20" />}
           <button className={cn("-mr-2 flex h-11 w-11 items-center justify-center rounded-full hover:bg-cream/10 lg:hidden", ring)}
             onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? t("site.nav.close") : t("site.nav.menu")}>
             {open ? <X /> : <Menu />}

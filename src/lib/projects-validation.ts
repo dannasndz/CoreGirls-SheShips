@@ -1,3 +1,4 @@
+import { localDay } from "./local-time";
 // Reglas de negocio para proyectos (RF-14).
 // Este módulo es puro (sin dependencias de Prisma/Next) para poder probarlo
 // de forma aislada.
@@ -200,8 +201,8 @@ export function getJoinBlockReason(params: {
   } = params;
 
   if (isEncargada) return "encargada";
-  if (estado === "cerrado") return "cerrado";
-  if (fechaFin && now.getTime() > fechaFin.getTime()) return "fecha_fin";
+  if (projectEstado(estado) === "cerrado") return "cerrado";
+  if (fechaFin && fechaFin.toISOString().slice(0, 10) < localDay(now)) return "fecha_fin";
   if (cupoMaximo != null && acceptedCount >= cupoMaximo) return "lleno";
   if (existingEstado === "pendiente") return "pendiente";
   if (existingEstado === "aceptada") return "miembro";
@@ -343,4 +344,9 @@ export function validateProjectInput(
       imagenes,
     },
   };
+}
+
+/** "concluido" es el nombre anterior de "cerrado"; aún hay proyectos guardados así. */
+export function projectEstado(estado: string): string {
+  return estado === "concluido" ? "cerrado" : estado;
 }

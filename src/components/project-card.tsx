@@ -5,13 +5,15 @@ import { Tag } from "@/components/ds";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import type { ProjectData } from "@/app/community/_components/helpers";
 import { useI18n } from "@/lib/i18n";
+import { projectEstado } from "@/lib/projects-validation";
 
 export function ProjectStatus({ estado }: { estado: string }) {
   const { t } = useI18n();
-  const known = ["abierto", "en_progreso", "cerrado"].includes(estado);
+  const key = projectEstado(estado);
+  const known = ["abierto", "en_progreso", "cerrado"].includes(key);
   return (
     <Tag tone={estado === "abierto" ? "ok" : estado === "en_progreso" ? "lilac" : "neutral"}>
-      {known ? t(`projects.estados.${estado}`) : estado}
+      {known ? t(`projects.estados.${key}`) : estado}
     </Tag>
   );
 }

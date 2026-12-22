@@ -1,9 +1,11 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { ProfileSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
+import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
 import { NotFoundView } from "@/components/not-found-view";
 import { ProfileView } from "../_components/ProfileView";
@@ -41,38 +43,21 @@ export default function PublicProfilePage() {
   const id = params?.id;
 
   const [profile, setProfile] = useState<PublicProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [notFound, setNotFound] = useState(false);
+  const [problem, setProblem] = useState<"missing" | "failed" | null>(null);
 
+  const load = useCallback(() => {
+    api<PublicProfileData>(`/api/users/${id}`).then((r) => {
+      setProblem(r.data ? null : r.status === 404 ? "missing" : "failed");
+      if (r.data) setProfile(r.data);
+    });
+  }, [id]);
   useEffect(() => {
-    if (status === "unauthenticated") {
-      router.replace(`/login?next=/profile/${id}`);
-      return;
-    }
-    if (status === "authenticated" && id) {
-      fetch(`/api/users/${id}`)
-        .then(async (res) => {
-          const data = await res.json();
-          if (!res.ok || !data.data) {
-            setNotFound(true);
-          } else {
-            setProfile(data.data);
-          }
-        })
-        .catch(() => setNotFound(true))
-        .finally(() => setLoading(false));
-    }
-  }, [status, id, router]);
+    if (status === "unauthenticated") router.replace(`/login?next=/profile/${id}`);
+    if (status === "authenticated") load();
+  }, [status, id, router, load]);
 
-  if (status === "loading" || loading) {
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-girly-purple" />
-      </div>
-    );
-  }
-
-  if (notFound || !profile) return <NotFoundView title={t("profile.notFound")} />;
+  if (problem === "missing") return <NotFoundView title={t("profile.notFound")} />;
+  if (!profile) return problem ? <LoadError page onRetry={() => { setProblem(null); load(); }} /> : <ProfileSkeleton />;
 
   return (
     <ProfileView data={profile}>

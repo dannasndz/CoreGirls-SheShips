@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
@@ -14,6 +14,8 @@ import { roleModelsEs } from "@/data/roleModels.es";
 import { api } from "@/lib/api-client";
 import { isCancelled, isPast } from "@/lib/events-filter";
 import { countByCampus, type Referente } from "@/lib/referentes";
+import { EventCardsSkeleton, ProjectCardsSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -36,17 +38,23 @@ function Heading({ title, text, action }: { title: string; text: string; action?
 export default function HomeContent() {
   const { t, locale } = useI18n();
   const { status } = useSession();
-  const [events, setEvents] = useState<EventData[] | null>(null);
-  const [projects, setProjects] = useState<ProjectData[] | null>(null);
-  const [referentes, setReferentes] = useState<Referente[]>([]);
+  const [events, setEvents] = useState<EventData[] | null | undefined>() // null: no se pudo cargar;
+  const [projects, setProjects] = useState<ProjectData[] | null | undefined>();
+  const [referentes, setReferentes] = useState<Referente[] | null>(null);
 
-  useEffect(() => {
+  const loadEvents = useCallback(() => {
     api<EventData[]>("/api/events").then((r) =>
-      setEvents((r.data ?? []).filter((e) => !isCancelled(e) && !isPast(e)).slice(0, 3)));
-    api<ProjectData[]>("/api/projects").then((r) =>
-      setProjects((r.data ?? []).filter((p) => p.estado === "abierto").slice(0, 2)));
-    api<Referente[]>("/api/referentes").then((r) => setReferentes(r.data ?? []));
+      setEvents(r.data && r.data.filter((e) => !isCancelled(e) && !isPast(e)).slice(0, 3)));
   }, []);
+  const loadProjects = useCallback(() => {
+    api<ProjectData[]>("/api/projects").then((r) =>
+      setProjects(r.data && r.data.filter((p) => p.estado === "abierto").slice(0, 2)));
+  }, []);
+  useEffect(() => {
+    loadEvents();
+    loadProjects();
+    api<Referente[]>("/api/referentes").then((r) => setReferentes(r.data ?? []));
+  }, [loadEvents, loadProjects]);
 
   const models = locale === "es" ? roleModelsEs : roleModelsEn;
   const pioneers = PIONEERS.flatMap((name) => models.find((m) => m.name === name) ?? []);
@@ -69,7 +77,7 @@ export default function HomeContent() {
               {guest && <Link href="/register" className={button("onDark")}>{t("site.nav.signup")}</Link>}
             </div>
           </div>
-          <BcMap dark counts={countByCampus(referentes)} className="mx-auto h-[380px] w-full sm:h-[460px] lg:my-6 lg:h-[572px]" />
+          <BcMap dark counts={countByCampus(referentes ?? [])} className={cn("mx-auto h-[380px] w-full sm:h-[460px] lg:my-6 lg:h-[572px]", !referentes && "animate-pulse motion-reduce:animate-none")} />
         </Container>
       </section>
 
@@ -77,10 +85,11 @@ export default function HomeContent() {
         <Container>
           <Heading title={t("site.home.eventsTitle")} text={t("site.home.eventsText")}
             action={<Link href="/events" className={button("secondary")}>{t("site.home.eventsAll")}</Link>} />
-          {events?.length === 0 ? <Notice>{t("site.home.eventsEmpty")}</Notice> : (
+          {events === undefined ? <EventCardsSkeleton count={3} />
+            : events === null ? <LoadError onRetry={() => { setEvents(undefined); loadEvents(); }} />
+            : events.length === 0 ? <Notice>{t("site.home.eventsEmpty")}</Notice> : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {events?.map((e) => <EventCard key={e.id} event={e} />) ??
-                [0, 1, 2].map((i) => <div key={i} className="h-80 animate-pulse rounded-[20px] bg-lilac-soft" />)}
+              {events.map((e) => <EventCard key={e.id} event={e} />)}
             </div>
           )}
         </Container>
@@ -93,13 +102,15 @@ export default function HomeContent() {
             <p className="mt-4 text-lg text-dark-purple">{t("site.home.projectsText")}</p>
             <Link href="/projects" className={button("primary", "mt-6")}>{t("site.home.projectsAll")}</Link>
           </div>
-          {projects?.length === 0 ? <Notice>{t("site.home.projectsEmpty")}</Notice> : (
+          {projects === undefined ? <ProjectCardsSkeleton count={2} className="grid gap-6 sm:grid-cols-2" />
+            : projects === null ? <LoadError onRetry={() => { setProjects(undefined); loadProjects(); }} />
+            : projects.length === 0 ? <Notice>{t("site.home.projectsEmpty")}</Notice> : (
             <div className="grid gap-6 sm:grid-cols-2">
-              {projects?.map((p) => (
+              {projects.map((p) => (
                 <ProjectCard key={p.id} project={p} action={
                   <Link href={`/projects?p=${p.id}`} aria-label={`${t("site.projects.see")}: ${p.nombre}`} className={button("primary")}>{t("site.projects.see")}</Link>
                 } />
-              )) ?? [0, 1].map((i) => <div key={i} className="h-72 animate-pulse rounded-[20px] bg-white/60" />)}
+              ))}
             </div>
           )}
         </Container>

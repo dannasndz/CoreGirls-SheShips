@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { groupAccessError } from "@/lib/api-server";
 
 export async function POST(
   _req: NextRequest,
@@ -16,8 +17,10 @@ export async function POST(
       );
     }
 
-    const { postId } = await params;
+    const { id: groupId, postId } = await params;
     const userId = session.user.id;
+    const denied = await groupAccessError(userId, groupId, postId);
+    if (denied) return denied;
 
     const existing = await prisma.groupPostLike.findUnique({
       where: { userId_postId: { userId, postId } },

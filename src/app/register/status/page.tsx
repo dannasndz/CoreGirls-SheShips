@@ -6,8 +6,10 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { AuthShell, AuthTitle } from "@/components/auth-shell";
 import { DocumentUpload } from "@/components/document-upload";
-import { button, Notice } from "@/components/ds";
+import { button } from "@/components/ds";
 import { api } from "@/lib/api-client";
+import { AuthSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 
 export interface AccountStatusData {
@@ -44,8 +46,8 @@ export default function AccountStatusPage() {
   return (
     <AuthShell>
       {failed ? (
-        <Notice action={<button onClick={load} className={button("secondary")}>{t("site.common.retry")}</button>}>{t("site.common.loadError")}</Notice>
-      ) : !key ? <p className="text-ink-soft">{t("site.common.loading")}</p> : (
+        <LoadError onRetry={() => { setFailed(false); load(); }} />
+      ) : !key ? <AuthSkeleton fields={1} /> : (
         <>
           <AuthTitle title={t(`site.auth.status${key}`)} text={t(`site.auth.status${key}Text`)} />
           {key === "Rejected" && account?.rejectionReason && (

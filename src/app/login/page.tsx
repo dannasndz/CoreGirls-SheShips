@@ -8,10 +8,13 @@ import { AuthShell, AuthTitle, useGoBack } from "@/components/auth-shell";
 import { button, Field, inputClass } from "@/components/ds";
 import { PasswordInput } from "@/components/password-input";
 import { safeNext } from "@/lib/account";
+import { AuthSkeleton } from "@/components/ds/skeleton";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 
 function Login() {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
   const goBack = useGoBack();
   const params = useSearchParams();
@@ -35,7 +38,7 @@ function Login() {
       // Con sesión, el efecto de arriba lleva a la página de destino.
       if (res?.error) setError("site.auth.badLogin");
     } catch {
-      setError("site.common.loadError");
+      showError("offline");
     } finally {
       setBusy(false);
     }
@@ -62,5 +65,5 @@ function Login() {
 }
 
 export default function LoginPage() {
-  return <Suspense><Login /></Suspense>;
+  return <Suspense fallback={<AuthShell><AuthSkeleton /></AuthShell>}><Login /></Suspense>;
 }

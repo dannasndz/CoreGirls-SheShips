@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { groupAccessError } from "@/lib/api-server";
 
 export async function GET(
   _req: NextRequest,
@@ -10,19 +11,19 @@ export async function GET(
   try {
     const { id: groupId } = await params;
 
-    // Run session + posts fetch in parallel to avoid sequential cold-start penalty
-    const [session, posts] = await Promise.all([
-      getServerSession(authOptions),
-      prisma.groupPost.findMany({
-        where: { groupId },
-        orderBy: { createdAt: "desc" },
-        include: {
-          author: { select: { id: true, username: true, avatarUrl: true } },
-          _count: { select: { likes: true, comments: true } },
-          likes: { select: { userId: true } },
-        },
-      }),
-    ]);
+    const session = await getServerSession(authOptions);
+    const denied = await groupAccessError(session?.user?.id, groupId);
+    if (denied) return denied;
+
+    const posts = await prisma.groupPost.findMany({
+      where: { groupId },
+      orderBy: { createdAt: "desc" },
+      include: {
+        author: { select: { id: true, username: true, avatarUrl: true } },
+        _count: { select: { likes: true, comments: true } },
+        likes: { select: { userId: true } },
+      },
+    });
 
     const userId = session?.user?.id;
     const data = posts.map((p) => ({

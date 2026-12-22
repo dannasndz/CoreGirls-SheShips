@@ -6,6 +6,7 @@ import { button } from "@/components/ds";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { api } from "@/lib/api-client";
 import { uploadFile } from "@/lib/blob-upload";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,7 @@ export function AvatarEditor({ userId, name, url, onChange }: {
   userId: string; name: string; url: string | null; onChange: (url: string | null) => void;
 }) {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -27,7 +29,7 @@ export function AvatarEditor({ userId, name, url, onChange }: {
   const run = async (job: () => Promise<void>) => {
     setBusy(true);
     setError("");
-    try { await job(); } catch { setError("photoError"); } finally { setBusy(false); }
+    try { await job(); } catch { showError("upload"); } finally { setBusy(false); }
   };
   const choose = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

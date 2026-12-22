@@ -245,6 +245,7 @@ const es = {
   // Comments
   comments: {
     show: "Ver comentarios",
+    send: "Enviar comentario",
     hide: "Ocultar comentarios",
     none: "Aún no hay comentarios.",
     placeholder: "Escribe un comentario...",

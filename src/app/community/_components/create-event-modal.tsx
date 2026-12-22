@@ -12,7 +12,11 @@ import {
 } from "@/components/ui/popover";
 import { EventData } from "./helpers";
 import { EventCard } from "@/components/event-card";
+import { FormSkeleton } from "@/components/ds/skeleton";
+import { useErrorDialog } from "@/components/error-dialog";
+import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
+import { hasStarted } from "@/lib/local-time";
 import { uploadFile } from "@/lib/blob-upload";
 
 interface EventModalProps {
@@ -47,6 +51,7 @@ export function CreateEventModal({
   editEvent,
 }: EventModalProps) {
   const { t, locale } = useI18n();
+  const showError = useErrorDialog();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [modality, setModality] = useState<Modality>("remote");
@@ -65,10 +70,12 @@ export function CreateEventModal({
   const [saving, setSaving] = useState(false);
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [error, setError] = useState("");
+  const [draftReady, setDraftReady] = useState(false);
   const initialSnapshotRef = useRef<string>("");
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const isEdit = !!editEvent;
+  const loadingDraft = !isEdit && !draftReady;
 
   const buildSnapshot = () =>
     JSON.stringify({
@@ -180,11 +187,17 @@ export function CreateEventModal({
               : "",
         });
       } catch {
-        // ignore
+        // Sin borrador se empieza con el formulario vacío.
+        if (!active) return;
+        resetForm();
+        initialSnapshotRef.current = emptySnapshot;
+      } finally {
+        if (active) setDraftReady(true);
       }
     })();
     return () => {
       active = false;
+      setDraftReady(false);
     };
   }, [open, editEvent, currentUsername]);
 
@@ -218,7 +231,7 @@ export function CreateEventModal({
 
   if (!open) return null;
 
-  const isDirty = buildSnapshot() !== initialSnapshotRef.current;
+  const isDirty = !loadingDraft && buildSnapshot() !== initialSnapshotRef.current;
   const isPublished = editEvent?.estado === "PUBLICADO";
 
   const needsLocation = modality === "in-person" || modality === "hybrid";
@@ -259,7 +272,7 @@ export function CreateEventModal({
       });
       setImageUrl(url);
     } catch {
-      setError(t("events.errorImage"));
+      showError("upload");
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -288,10 +301,7 @@ export function CreateEventModal({
         return;
       }
       // No se puede publicar con fecha/hora en el pasado.
-      const start = new Date(
-        `${toDay(selectedDate)}T${hour || "00:00"}:00`
-      );
-      if (!isNaN(start.getTime()) && start.getTime() < Date.now()) {
+      if (hasStarted(toDay(selectedDate), hour)) {
         setError(t("events.errorPastDate"));
         return;
       }
@@ -330,22 +340,14 @@ export function CreateEventModal({
       const url = isEdit ? `/api/events/${editEvent.id}` : "/api/events";
       const method = isEdit ? "PUT" : "POST";
 
-      const res = await fetch(url, {
-        method,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      const res = await api(url, method, payload);
 
       if (res.ok) {
         resetForm();
         onSaved();
         onClose();
-      } else {
-        const data = await res.json();
-        setError(data.error || t("events.errorFailed"));
-      }
-    } catch {
-      setError(t("events.errorGeneric"));
+      } else if (res.status === 400 && res.error) setError(res.error); // un dato por corregir: junto al formulario
+      else showError(res);
     } finally {
       setSaving(false);
     }
@@ -422,12 +424,13 @@ export function CreateEventModal({
         </div>
 
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_320px]">
+        {loadingDraft && <FormSkeleton count={5} />}
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSubmit(e, "PUBLICADO");
           }}
-          className="space-y-4"
+          className={loadingDraft ? "hidden" : "space-y-4"}
         >
           {/* Row 1: Title */}
           <div>

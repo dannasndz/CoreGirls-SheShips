@@ -1,62 +1,27 @@
 "use client";
 
-import { useSession, signOut } from "next-auth/react";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { signOut } from "next-auth/react";
 import Link from "next/link";
-import { Loader2, LogOut, Pencil, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { LogOut, Pencil, ShieldCheck, Sparkles, Users } from "lucide-react";
 import { button, Card } from "@/components/ds";
+import { ProfileSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { isCancelled, isPast } from "@/lib/events-filter";
 import { careers } from "@/data/careers";
 import { careersEs } from "@/data/careers.es";
 import { useI18n } from "@/lib/i18n";
-import type { ProfileData } from "./_components/types";
 import { formatDate, formatDateOnly } from "./_components/types";
 import PostsCard from "./_components/PostsCard";
+import { useOwnProfile } from "./_components/use-own-profile";
 import { ProfileView } from "./_components/ProfileView";
 import CertificatesList from "./_components/CertificatesList";
 import PracticesList from "./_components/PracticesList";
 import ProjectsList from "./_components/ProjectsList";
 
 export default function ProfilePage() {
-  const { data: session, status } = useSession();
   const { t, locale } = useI18n();
-  const router = useRouter();
-  const [profile, setProfile] = useState<ProfileData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    if (status === "unauthenticated") {
-      router.replace("/login?next=/profile");
-      return;
-    }
-    if (status === "authenticated") {
-      fetch("/api/profile")
-        .then((res) => res.json())
-        .then((res) => {
-          if (res.data) setProfile(res.data);
-        })
-        .finally(() => setLoading(false));
-    }
-  }, [status, router]);
-
-  if (status === "loading" || loading) {
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <Loader2 className="w-8 h-8 animate-spin text-girly-purple" />
-      </div>
-    );
-  }
-
-  if (!session || !profile) {
-    return (
-      <div className="min-h-screen bg-cream flex flex-col items-center justify-center p-10">
-        <h1 className="text-2xl font-bold text-dark-purple mb-2">
-          {t("profile.pleaseLogIn")}
-        </h1>
-      </div>
-    );
-  }
+  const { profile, failed, retry } = useOwnProfile("/profile");
+  if (!profile) return failed ? <LoadError page onRetry={retry} /> : <ProfileSkeleton />;
 
   const events = profile.eventAttendances
     .map((a) => a.event)

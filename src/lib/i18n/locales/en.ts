@@ -244,6 +244,7 @@ const en = {
 
   // Comments
   comments: {
+    send: "Send comment",
     show: "Show comments",
     hide: "Hide comments",
     none: "No comments yet.",

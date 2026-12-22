@@ -6,7 +6,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, CalendarDays, CheckCircle2, Clock, ExternalLink, MapPin, Users, Video } from "lucide-react";
-import { button, Card, Container, Notice } from "@/components/ds";
+import { button, Card, Container } from "@/components/ds";
 import { eventImage, modalityKey, spotsLeft } from "@/components/event-card";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { NotFoundView } from "@/components/not-found-view";
@@ -15,6 +15,9 @@ import { UserAvatar, type AvatarUser } from "@/app/community/_components/user-av
 import { formatEventDate, type EventData } from "@/app/community/_components/helpers";
 import { api } from "@/lib/api-client";
 import { isCancelled, isPast } from "@/lib/events-filter";
+import { EventDetailSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { EventMenu } from "../_components/event-menu";
@@ -25,6 +28,7 @@ type EventDetail = EventData & { attendees: { id: string; user: AvatarUser }[] }
 export default function EventPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
   const { t, locale } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
   const { data: session, status } = useSession();
   const [event, setEvent] = useState<EventDetail | null>(null);
@@ -32,7 +36,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [actionError, setActionError] = useState(false);
 
   const load = useCallback(() => {
     api<EventDetail>(`/api/events/${id}`).then((r) => {
@@ -41,20 +44,10 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     });
   }, [id]);
   useEffect(load, [load, status]);
-  const { attend, busyId, error } = useAttend(load);
+  const { attend, busyId } = useAttend(load);
 
   if (problem === "missing") return <NotFoundView title={t("site.events.notFound")} />;
-  if (!event) {
-    return (
-      <main className="min-h-[70vh] bg-cream py-12">
-        <Container>
-          {problem ? (
-            <Notice action={<button onClick={load} className={button("secondary")}>{t("site.common.retry")}</button>}>{t("site.common.loadError")}</Notice>
-          ) : <p className="text-ink-soft">{t("site.common.loading")}</p>}
-        </Container>
-      </main>
-    );
-  }
+  if (!event) return problem ? <LoadError page onRetry={() => { setProblem(null); load(); }} /> : <EventDetailSkeleton />;
 
   const image = eventImage(event);
   const left = spotsLeft(event);
@@ -73,7 +66,7 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
     const res = await api(method === "POST" ? `/api/events/${id}/cancel` : `/api/events/${id}`, method);
     setBusy(false);
     setConfirming(false);
-    setActionError(!res.ok);
+    if (!res.ok) showError(res, () => change(method));
     if (res.ok && method === "DELETE") router.push("/events");
     else load();
   };
@@ -139,7 +132,6 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
               {!closed && event.attendingByMe && (
                 <button onClick={() => attend(id)} disabled={busyId === id} className={button("secondary", "w-full")}>{t("site.events.cancelSpot")}</button>
               )}
-              {(error || actionError) && <p role="alert" className="text-sm font-semibold text-danger">{t("site.common.actionError")}</p>}
             </div>
           </Card>
 

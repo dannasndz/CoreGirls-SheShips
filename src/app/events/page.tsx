@@ -10,6 +10,8 @@ import { CreateEventModal } from "@/app/community/_components/create-event-modal
 import type { EventData } from "@/app/community/_components/helpers";
 import { api } from "@/lib/api-client";
 import { countActiveFilters, EVENT_MODALITY_FILTERS, EVENT_STATUS_FILTERS, filterEvents, isPast } from "@/lib/events-filter";
+import { EventCardsSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { useAttend } from "./_components/use-attend";
 
@@ -32,7 +34,7 @@ export default function EventsPage() {
     });
   }, []);
   useEffect(load, [load, auth]);
-  const { attend, busyId, error } = useAttend(load);
+  const { attend, busyId } = useAttend(load);
 
   const filters = { modality, status: status || null, dateFrom, dateTo };
   const found = filterEvents(events ?? [], filters);
@@ -86,11 +88,10 @@ export default function EventsPage() {
           </div>
         </div>
 
-        {error && <p role="alert" className="mb-4 font-semibold text-danger">{t("site.common.actionError")}</p>}
         {failed ? (
-          <Notice action={<button onClick={load} className={button("secondary")}>{t("site.common.retry")}</button>}>{t("site.common.loadError")}</Notice>
+          <LoadError onRetry={() => { setFailed(false); load(); }} />
         ) : !events ? (
-          <p className="text-ink-soft">{t("site.common.loading")}</p>
+          <EventCardsSkeleton />
         ) : found.length === 0 ? (
           countActiveFilters(filters) > 0 ? (
             <Notice action={

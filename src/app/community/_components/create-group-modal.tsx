@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { UsersRound } from "lucide-react";
+import { useErrorDialog } from "@/components/error-dialog";
+import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
 
 interface CreateGroupModalProps {
@@ -16,6 +18,7 @@ export function CreateGroupModal({
   onCreated,
 }: CreateGroupModalProps) {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [creating, setCreating] = useState(false);
@@ -26,23 +29,13 @@ export function CreateGroupModal({
     e.preventDefault();
     if (!name.trim()) return;
     setCreating(true);
-    try {
-      const res = await fetch("/api/groups", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, description }),
-      });
-      if (res.ok) {
-        setName("");
-        setDescription("");
-        onCreated();
-        onClose();
-      }
-    } catch {
-      // ignore
-    } finally {
-      setCreating(false);
-    }
+    const res = await api("/api/groups", "POST", { name, description });
+    setCreating(false);
+    if (!res.ok) return showError(res);
+    setName("");
+    setDescription("");
+    onCreated();
+    onClose();
   };
 
   return (

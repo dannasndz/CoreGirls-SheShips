@@ -15,6 +15,8 @@ import { timeAgo, PostData } from "./helpers";
 import { CommentsSection } from "./comments-section";
 import { UserAvatar } from "./user-avatar";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { useErrorDialog } from "@/components/error-dialog";
+import { api } from "@/lib/api-client";
 import { useI18n } from "@/lib/i18n";
 
 const categoryLabelKeys: Record<string, string> = {
@@ -40,6 +42,7 @@ export function PostCard({
   onUpdated,
 }: PostCardProps) {
   const { t, locale } = useI18n();
+  const showError = useErrorDialog();
   const { data: session } = useSession();
   const isOwner = session?.user?.id === post.author.id;
 
@@ -60,20 +63,11 @@ export function PostCard({
 
   const confirmDelete = async () => {
     setDeleting(true);
-    try {
-      const res = await fetch(commentsApiBase, { method: "DELETE" });
-      if (!res.ok) {
-        setError(t("post.deleteError"));
-        setConfirmOpen(false);
-        setDeleting(false);
-        return;
-      }
-      onDeleted?.(post.id);
-    } catch {
-      setError(t("post.deleteError"));
-      setConfirmOpen(false);
-      setDeleting(false);
-    }
+    const res = await api(commentsApiBase, "DELETE");
+    if (res.ok) return onDeleted?.(post.id);
+    setConfirmOpen(false);
+    setDeleting(false);
+    showError(res);
   };
 
   const handleSave = async () => {
@@ -83,28 +77,11 @@ export function PostCard({
     }
     setSaving(true);
     setError("");
-    try {
-      const res = await fetch(commentsApiBase, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title, content }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || t("post.saveError"));
-        return;
-      }
-      onUpdated?.({
-        ...post,
-        title: data.data.title,
-        content: data.data.content,
-      });
-      setEditing(false);
-    } catch {
-      setError(t("post.saveError"));
-    } finally {
-      setSaving(false);
-    }
+    const res = await api<PostData>(commentsApiBase, "PUT", { title, content });
+    setSaving(false);
+    if (!res.ok || !res.data) return showError(res);
+    onUpdated?.({ ...post, title: res.data.title, content: res.data.content });
+    setEditing(false);
   };
 
   const cancelEdit = () => {
@@ -264,6 +241,8 @@ export function PostCard({
         <div className="flex items-center gap-5 border-t border-line/50">
           <button
             onClick={() => onLike(post.id)}
+            aria-pressed={Boolean(post.likedByMe)}
+            aria-label={`${t("site.community.liked")}: ${post._count.likes}`}
             className={`flex items-center gap-1.5 transition text-md ${
               post.likedByMe
                 ? "text-hot-pink"
@@ -287,7 +266,7 @@ export function PostCard({
       {!editing && (
         <CommentsSection
           apiBase={commentsApiBase}
-          onCommentAdded={() => setCommentCount((c) => c + 1)}
+          onCountChange={(delta) => setCommentCount((c) => c + delta)}
         />
       )}
 

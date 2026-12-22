@@ -1,25 +1,13 @@
 import type { Metadata } from "next";
-import localFont from "next/font/local";
 import { SessionProvider } from "@/components/providers/session-provider";
+import { ErrorDialogProvider } from "@/components/error-dialog";
 import { SavePendingQuiz } from "@/components/save-pending-quiz";
 import { I18nProvider } from "@/lib/i18n";
+import { fontClasses } from "./fonts";
 import "./globals.css";
 import Navbar from "./_components/Navbar";
 import MobileTabBar from "./_components/MobileTabBar";
 import Footer from "./_components/Footer";
-
-// Fuentes de Google Fonts (licencia OFL) guardadas en el repo.
-const bricolage = localFont({
-  src: "./fonts/bricolage-grotesque-700-latin.woff2",
-  variable: "--font-bricolage",
-  weight: "700",
-});
-
-const baloo2 = localFont({
-  src: "./fonts/baloo-2-latin.woff2",
-  variable: "--font-baloo",
-  weight: "400 800",
-});
 
 export const metadata: Metadata = {
   title: "+Mujeres STEM UABC",
@@ -37,16 +25,16 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body
-        className={`${bricolage.variable} ${baloo2.variable} antialiased`}
-      >
+      <body className={fontClasses}>
         <I18nProvider>
           <SessionProvider>
-            <SavePendingQuiz />
-            <Navbar />
-            {children}
-            <Footer />
-            <MobileTabBar />
+            <ErrorDialogProvider>
+              <SavePendingQuiz />
+              <Navbar />
+              {children}
+              <Footer />
+              <MobileTabBar />
+            </ErrorDialogProvider>
           </SessionProvider>
         </I18nProvider>
       </body>

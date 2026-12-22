@@ -6,6 +6,9 @@ import { button, Card, chip, Field, inputClass, Notice } from "@/components/ds";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { formatDate } from "@/app/profile/_components/types";
 import { api } from "@/lib/api-client";
+import { RowsSkeleton } from "@/components/ds/skeleton";
+import { useErrorDialog } from "@/components/error-dialog";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -20,6 +23,7 @@ const TABS = [["PENDING", "pending"], ["VERIFIED", "verified"], ["REJECTED", "re
 
 export default function AdminAccountsPage() {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const [tab, setTab] = useState<string>("PENDING");
   const [data, setData] = useState<{ tab: string; accounts: Account[]; pending: number } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -46,7 +50,7 @@ export default function AdminAccountsPage() {
     setBusy(true);
     const res = await api(`/api/admin/accounts/${selected.id}`, "PATCH", { action, reason });
     setBusy(false);
-    if (!res.ok) return setError("site.common.actionError");
+    if (!res.ok) return showError(res, () => decide(action));
     select(null);
     load();
   };
@@ -75,8 +79,8 @@ export default function AdminAccountsPage() {
           ))}
         </div>
         {failed ? (
-          <Notice action={<button onClick={load} className={button("secondary")}>{t("site.common.retry")}</button>}>{t("site.common.loadError")}</Notice>
-        ) : !accounts ? <p className="text-ink-soft">{t("site.common.loading")}</p>
+          <LoadError onRetry={() => { setFailed(false); load(); }} />
+        ) : !accounts ? <RowsSkeleton avatar />
           : accounts.length === 0 ? <Notice>{t("site.admin.none")}</Notice> : (
           <div className="overflow-x-auto rounded-[20px] border border-line bg-white">
             <table className="w-full text-left">

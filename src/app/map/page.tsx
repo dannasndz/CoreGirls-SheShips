@@ -10,6 +10,8 @@ import { ProjectStatus } from "@/components/project-card";
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { api } from "@/lib/api-client";
 import { AREAS, CAMPUSES, countByCampus, filterReferentes, type AreaKey, type CampusKey, type Referente } from "@/lib/referentes";
+import { RowsSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -62,9 +64,9 @@ export default function MapPage() {
           </div>
 
           {failed ? (
-            <Notice action={<button onClick={() => setAttempt((n) => n + 1)} className={button("secondary")}>{t("site.common.retry")}</button>}>{t("site.common.loadError")}</Notice>
+            <LoadError onRetry={() => { setFailed(false); setAttempt((n) => n + 1); }} />
           ) : !list ? (
-            <p className="text-ink-soft">{t("site.common.loading")}</p>
+            <RowsSkeleton count={7} />
           ) : !campus ? (
             <ul className="space-y-2">
               {CAMPUSES.map((c) => (
@@ -107,7 +109,7 @@ export default function MapPage() {
             </div>
             <h2 className="mt-4 text-2xl font-bold text-dark-purple">{selected.nombre}</h2>
             <p className="text-strong-purple">
-              {[selected.areaSTEM && t(`site.area.${selected.areaSTEM}`), `campus ${t(`site.campus.${selected.campus}`)}`].filter(Boolean).join(", ")}
+              {[selected.areaSTEM && t(`site.area.${selected.areaSTEM}`), t("site.profile.campusOf", { campus: t(`site.campus.${selected.campus}`) })].filter(Boolean).join(", ")}
             </p>
             {selected.descripcion && <p className="mt-3 whitespace-pre-line text-dark-purple">{selected.descripcion}</p>}
             {selected.materias.length > 0 && (
@@ -141,7 +143,7 @@ export default function MapPage() {
         )}
 
         <BcMap counts={counts} selected={campus} onSelect={pick}
-          className="order-first mx-auto h-[340px] w-full lg:sticky lg:top-24 lg:order-none lg:h-[calc(100vh-8rem)] lg:max-h-[760px]" />
+          className={cn("order-first mx-auto h-[340px] w-full lg:sticky lg:top-24 lg:order-none lg:h-[calc(100vh-8rem)] lg:max-h-[760px]", !list && !failed && "animate-pulse motion-reduce:animate-none")} />
       </Container>
     </main>
   );

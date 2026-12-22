@@ -6,10 +6,13 @@ import { useRouter } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 import { PenLine, Search, X } from "lucide-react";
-import { button, Card, chip, Container, inputClass, Notice } from "@/components/ds";
+import { button, chip, Container, inputClass, Notice } from "@/components/ds";
 import type { AccountStatusData } from "@/app/register/status/page";
 import { api } from "@/lib/api-client";
 import { isCancelled, isPast } from "@/lib/events-filter";
+import { CommunitySkeleton, PostsSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { PostData, GroupData, EventData, ProjectData, STEM_CATEGORIES } from "./_components/helpers";
 import { PostCard } from "./_components/post-card";
@@ -32,11 +35,13 @@ const PAGE_SIZE = 20;
 export default function CommunityPage() {
   const { data: session, status } = useSession();
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
   const [posts, setPosts] = useState<PostData[]>([]);
-  const [groups, setGroups] = useState<GroupData[]>([]);
-  const [events, setEvents] = useState<EventData[]>([]);
-  const [projects, setProjects] = useState<ProjectData[]>([]);
+  const [postsFailed, setPostsFailed] = useState(false);
+  const [groups, setGroups] = useState<GroupData[] | null | undefined>(); // undefined: cargando, null: no se pudo cargar
+  const [events, setEvents] = useState<EventData[] | null | undefined>();
+  const [projects, setProjects] = useState<ProjectData[] | null | undefined>();
   const [account, setAccount] = useState<AccountStatusData | null>(null);
   const [activeView, setActiveView] = useState<View>("feed");
   const [activeCategory, setActiveCategory] = useState("All");
@@ -47,6 +52,7 @@ export default function CommunityPage() {
   const [loadingPosts, setLoadingPosts] = useState(true);
   const [likedPosts, setLikedPosts] = useState<PostData[]>([]);
   const [loadingLiked, setLoadingLiked] = useState(true);
+  const [likedFailed, setLikedFailed] = useState(false);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [hasMore, setHasMore] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -57,13 +63,14 @@ export default function CommunityPage() {
     try {
       const res = await fetch(`/api/forum/posts?limit=${PAGE_SIZE}`);
       const data = await res.json();
+      setPostsFailed(!data.data);
       if (data.data) {
         setPosts(data.data);
         setNextCursor(data.nextCursor ?? null);
         setHasMore(Boolean(data.nextCursor));
       }
     } catch {
-      // ignore
+      setPostsFailed(true);
     } finally {
       setLoadingPosts(false);
     }
@@ -97,22 +104,17 @@ export default function CommunityPage() {
     try {
       const res = await fetch("/api/forum/posts/liked");
       const data = await res.json();
+      setLikedFailed(!data.data);
       if (data.data) setLikedPosts(data.data);
     } catch {
-      // ignore
+      setLikedFailed(true);
     } finally {
       setLoadingLiked(false);
     }
   }, []);
 
-  const fetchGroups = useCallback(async () => {
-    try {
-      const res = await fetch("/api/groups");
-      const data = await res.json();
-      if (data.data) setGroups(data.data);
-    } catch {
-      // ignore
-    }
+  const fetchGroups = useCallback(() => {
+    api<GroupData[]>("/api/groups").then((r) => setGroups(r.data));
   }, []);
 
   useEffect(() => {
@@ -123,8 +125,8 @@ export default function CommunityPage() {
     if (status !== "authenticated") return;
     fetchPosts();
     fetchGroups();
-    api<EventData[]>("/api/events").then((r) => setEvents(r.data ?? []));
-    api<ProjectData[]>("/api/projects").then((r) => setProjects(r.data ?? []));
+    api<EventData[]>("/api/events").then((r) => setEvents(r.data));
+    api<ProjectData[]>("/api/projects").then((r) => setProjects(r.data));
     api<AccountStatusData>("/api/account/status").then((r) => setAccount(r.data));
   }, [status, fetchPosts, fetchGroups]);
 
@@ -147,7 +149,7 @@ export default function CommunityPage() {
     return () => observer.disconnect();
   }, [activeView, hasMore, loadMore, filtering]);
 
-  const handleLike = async (postId: string) => {
+  const toggleLike = (postId: string) =>
     setPosts((prev) =>
       prev.map((p) =>
         p.id === postId
@@ -164,26 +166,24 @@ export default function CommunityPage() {
           : p
       )
     );
-    try {
-      await fetch(`/api/forum/posts/${postId}/like`, { method: "POST" });
-    } catch {
-      fetchPosts();
+
+  const handleLike = async (postId: string) => {
+    toggleLike(postId);
+    const res = await api(`/api/forum/posts/${postId}/like`, "POST");
+    if (!res.ok) {
+      toggleLike(postId); // no se guardó: se regresa como estaba
+      showError(res, () => handleLike(postId));
     }
   };
 
   const handleLikedPostLike = async (postId: string) => {
     setLikedPosts((prev) => prev.filter((p) => p.id !== postId));
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? { ...p, likedByMe: false, _count: { ...p._count, likes: p._count.likes - 1 } }
-          : p
-      )
-    );
-    try {
-      await fetch(`/api/forum/posts/${postId}/like`, { method: "POST" });
-    } catch {
+    toggleLike(postId);
+    const res = await api(`/api/forum/posts/${postId}/like`, "POST");
+    if (!res.ok) {
+      toggleLike(postId);
       fetchLikedPosts();
+      showError(res, () => handleLikedPostLike(postId));
     }
   };
 
@@ -207,21 +207,12 @@ export default function CommunityPage() {
     categories: string[];
     tags: string[];
   }) => {
-    try {
-      const res = await fetch("/api/forum/posts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (res.ok) {
-        setShowCreatePost(false);
-        fetchPosts();
-        return true;
-      }
-    } catch {
-      // ignore
-    }
-    return false;
+    const res = await api("/api/forum/posts", "POST", data);
+    if (res.ok) {
+      setShowCreatePost(false);
+      fetchPosts();
+    } else showError(res);
+    return res.ok;
   };
 
   const query = search.trim().toLowerCase();
@@ -233,7 +224,7 @@ export default function CommunityPage() {
   const topics = Array.from(new Set(posts.flatMap((p) => p.tags ?? []))).slice(0, 12);
 
   if (status !== "authenticated") {
-    return <main className="min-h-[80vh] bg-cream py-16 text-center text-ink-soft">{t("site.common.loading")}</main>;
+    return <CommunitySkeleton />;
   }
 
   return (
@@ -295,13 +286,14 @@ export default function CommunityPage() {
                     </button>
                   )}
                 </div>
-                {loadingPosts ? <Card><p className="text-center text-ink-soft">{t("community.loadingPosts")}</p></Card>
+                {loadingPosts ? <PostsSkeleton />
+                  : postsFailed && posts.length === 0 ? <LoadError onRetry={() => { setLoadingPosts(true); fetchPosts(); }} />
                   : visiblePosts.length === 0 && <Notice>{filtering ? t("site.community.noResults") : t("community.noPosts")}</Notice>}
                 {visiblePosts.map((post) => (
                   <PostCard key={post.id} post={post} onLike={handleLike} commentsApiBase={`/api/forum/posts/${post.id}`} onDeleted={handlePostDeleted} onUpdated={handlePostUpdated} />
                 ))}
                 <div ref={loadMoreRef} />
-                {loadingMore ? <p className="py-4 text-center text-ink-soft">{t("community.loadingMore")}</p>
+                {loadingMore ? <PostsSkeleton count={1} />
                   : filtering && hasMore ? (
                     <div className="text-center"><button onClick={loadMore} className={button("secondary")}>{t("site.community.loadMore")}</button></div>
                   ) : !hasMore && !loadingPosts && visiblePosts.length > 0 && <p className="py-4 text-center text-sm text-ink-soft">{t("community.endOfFeed")}</p>}
@@ -310,7 +302,8 @@ export default function CommunityPage() {
 
             {activeView === "liked" && (
               <>
-                {loadingLiked ? <Card><p className="text-center text-ink-soft">{t("community.loadingLiked")}</p></Card>
+                {loadingLiked ? <PostsSkeleton count={2} />
+                  : likedFailed && likedPosts.length === 0 ? <LoadError onRetry={() => { setLoadingLiked(true); fetchLikedPosts(); }} />
                   : likedPosts.length === 0 && <Notice>{t("community.noLikedPosts")}</Notice>}
                 {likedPosts.map((post) => (
                   <PostCard key={post.id} post={post} onLike={handleLikedPostLike} commentsApiBase={`/api/forum/posts/${post.id}`} onDeleted={handlePostDeleted} onUpdated={handlePostUpdated} />
@@ -318,11 +311,11 @@ export default function CommunityPage() {
               </>
             )}
 
-            {activeView === "groups" && <GroupsList groups={groups} onCreateGroup={() => setShowCreateGroup(true)} />}
+            {activeView === "groups" && <GroupsList groups={groups} onCreateGroup={() => setShowCreateGroup(true)} onRetry={() => { setGroups(undefined); fetchGroups(); }} />}
           </section>
 
           <div className="hidden xl:block">
-            <RightSidebar events={events.filter((e) => !isCancelled(e) && !isPast(e)).slice(0, 3)} projects={projects.filter((p) => p.estado === "abierto").slice(0, 3)} />
+            <RightSidebar events={events && events.filter((e) => !isCancelled(e) && !isPast(e)).slice(0, 3)} projects={projects && projects.filter((p) => p.estado === "abierto").slice(0, 3)} />
           </div>
         </div>
       </Container>

@@ -30,3 +30,14 @@ export function route<A extends unknown[]>(name: string, handler: (...args: A) =
     }
   };
 }
+
+/** 401 sin sesión, 404 si la publicación no es de ese grupo, 403 si no es integrante; null si puede participar. */
+export async function groupAccessError(userId: string | null | undefined, groupId: string, postId?: string) {
+  if (!userId) return fail("Unauthorized", 401);
+  if (postId) {
+    const post = await prisma.groupPost.findUnique({ where: { id: postId }, select: { groupId: true } });
+    if (post?.groupId !== groupId) return fail("Post not found", 404);
+  }
+  const member = await prisma.groupMember.findUnique({ where: { userId_groupId: { userId, groupId } }, select: { id: true } });
+  return member ? null : fail("You must be a group member", 403);
+}

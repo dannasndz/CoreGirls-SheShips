@@ -7,6 +7,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { DOCUMENT_MAX_BYTES, DOCUMENT_TYPES } from "@/lib/account";
 import { api } from "@/lib/api-client";
 import { uploadFile } from "@/lib/blob-upload";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { EditSection, iconButton } from "./EditSection";
 import { formatDate, type CertificateItem } from "./types";
@@ -15,6 +16,7 @@ export default function CertificatesManager({ items, onItems, userId, startOpen 
   items: CertificateItem[]; onItems: (items: CertificateItem[]) => void; userId: string; startOpen: boolean;
 }) {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const [open, setOpen] = useState(startOpen);
   const [nombre, setNombre] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -42,7 +44,7 @@ export default function CertificatesManager({ items, onItems, userId, startOpen 
       onItems([res.data, ...items]);
       close();
     } catch {
-      setError(t("site.auth.err.upload"));
+      showError("upload");
     } finally {
       setBusy(false);
     }
@@ -52,7 +54,7 @@ export default function CertificatesManager({ items, onItems, userId, startOpen 
     setBusy(true);
     const res = await api(`/api/profile/certificates/${removing}`, "DELETE");
     if (res.ok) onItems(items.filter((c) => c.id !== removing));
-    setError(res.ok ? "" : t("site.profile.edit.removeError"));
+    else showError(res);
     setBusy(false);
     setRemoving(null);
   };
@@ -82,7 +84,6 @@ export default function CertificatesManager({ items, onItems, userId, startOpen 
           </div>
         </form>
       )}
-      {!open && error && <p role="alert" className="mb-4 text-sm font-semibold text-danger">{error}</p>}
       {items.length === 0 ? <p className="text-ink-soft">{t("profile.noCertificates")}</p> : (
         <ul className="divide-y divide-line">
           {items.map((c) => (

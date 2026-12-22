@@ -2,13 +2,18 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { groupAccessError } from "@/lib/api-server";
 
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string; postId: string }> }
 ) {
   try {
-    const { postId } = await params;
+    const { id: groupId, postId } = await params;
+    const session = await getServerSession(authOptions);
+    const denied = await groupAccessError(session?.user?.id, groupId, postId);
+    if (denied) return denied;
+
     const comments = await prisma.groupPostComment.findMany({
       where: { postId },
       orderBy: { createdAt: "asc" },
@@ -40,7 +45,9 @@ export async function POST(
       );
     }
 
-    const { postId } = await params;
+    const { id: groupId, postId } = await params;
+    const denied = await groupAccessError(session.user.id, groupId, postId);
+    if (denied) return denied;
     const { content } = await req.json();
 
     if (!content?.trim()) {

@@ -104,7 +104,7 @@ export default function ReferencesPage() {
         </div>
 
         {/* Filters row */}
-        <div className="flex flex-row items-center gap-2 sm:gap-3 justify-center sm:justify-start">
+        <div className="flex flex-row flex-wrap items-center gap-2 sm:gap-3 justify-center sm:justify-start">
           {/* Historical toggle */}
           <button
             onClick={() =>

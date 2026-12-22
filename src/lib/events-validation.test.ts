@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import {
   canCreateEvent,
   validateEventInput,
@@ -11,6 +11,10 @@ import {
   EVENT_TITLE_MAX,
   EVENT_DESCRIPTION_MAX,
 } from "@/lib/events-validation";
+
+// Las fechas de ejemplo son fijas; sin congelar el reloj, un día quedan en el pasado.
+beforeAll(() => { vi.useFakeTimers(); vi.setSystemTime(new Date("2026-07-01T12:00:00Z")); });
+afterAll(() => { vi.useRealTimers(); });
 
 const validInput = {
   nombre: "Taller de Mujeres en IA",

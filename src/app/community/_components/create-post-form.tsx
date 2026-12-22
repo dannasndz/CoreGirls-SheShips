@@ -89,6 +89,7 @@ export function CreatePostForm({
           </h2>
           <button
             onClick={onCancel}
+            aria-label={t("site.nav.close")}
             className="text-dark-purple/50 hover:text-dark-purple text-xl leading-none"
           >
             &times;

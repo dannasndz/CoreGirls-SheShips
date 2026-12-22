@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
@@ -12,6 +12,8 @@ import { careers as careersEn } from "@/data/careers";
 import { careersEs } from "@/data/careers.es";
 import { roleModels } from "@/data/roleModels";
 import { api } from "@/lib/api-client";
+import { QuizResultSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { careerImage, parseScore, STEM_TYPES, topTypes } from "@/lib/quiz";
 import type { Score } from "@/types/quiz";
@@ -24,19 +26,21 @@ function QuizResult() {
   const params = useSearchParams();
   const { status } = useSession();
   const fromUrl = params.has("career");
-  const [saved, setSaved] = useState<Saved["quizResult"] | undefined>();
+  const [saved, setSaved] = useState<Saved | null | undefined>(); // null: no se pudo cargar
 
   // Sin datos en la dirección, se muestra el último resultado guardado en la cuenta.
-  useEffect(() => {
-    if (!fromUrl && status === "authenticated") api<Saved>("/api/profile").then((r) => setSaved(r.data?.quizResult ?? null));
+  const load = useCallback(() => {
+    if (!fromUrl && status === "authenticated") api<Saved>("/api/profile").then((r) => setSaved(r.data));
   }, [fromUrl, status]);
+  useEffect(load, [load]);
 
   const careers = locale === "es" ? careersEs : careersEn;
-  const career = careers.find((c) => c.id === (fromUrl ? params.get("career") : saved?.career));
-  const score = parseScore((s) => (fromUrl ? params.get(s) : saved?.answers?.score?.[s]));
+  const career = careers.find((c) => c.id === (fromUrl ? params.get("career") : saved?.quizResult?.career));
+  const score = parseScore((s) => (fromUrl ? params.get(s) : saved?.quizResult?.answers?.score?.[s]));
   const loading = !fromUrl && (status === "loading" || (status === "authenticated" && saved === undefined));
 
-  if (loading) return <main className="flex min-h-[70vh] items-center justify-center bg-dark-purple text-lilac">{t("site.common.loading")}</main>;
+  if (loading) return <QuizResultSkeleton />;
+  if (saved === null) return <LoadError page onRetry={load} />;
   if (!career || !score) {
     return (
       <main className="flex min-h-[70vh] flex-col items-center justify-center bg-dark-purple px-5 py-16 text-center">
@@ -144,5 +148,5 @@ function QuizResult() {
 }
 
 export default function QuizResultPage() {
-  return <Suspense fallback={<main className="min-h-[70vh] bg-dark-purple" />}><QuizResult /></Suspense>;
+  return <Suspense fallback={<QuizResultSkeleton />}><QuizResult /></Suspense>;
 }

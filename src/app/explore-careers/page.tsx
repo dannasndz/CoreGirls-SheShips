@@ -8,6 +8,7 @@ import CareerCard from "./_components/CareerCard";
 import CareerModal from "./_components/CareerModal";
 import { Search, Flame, Filter, ChevronDown } from "lucide-react";
 import SplitText from "@/components/SplitText";
+import { CareersSkeleton } from "@/components/ds/skeleton";
 import { useI18n } from "@/lib/i18n";
 import {
   Pagination,
@@ -293,7 +294,7 @@ function ExploreCareersContent() {
 
 export default function ExploreCareersPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<CareersSkeleton />}>
       <ExploreCareersContent />
     </Suspense>
   );

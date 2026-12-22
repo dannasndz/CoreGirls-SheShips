@@ -78,6 +78,11 @@ const site: SiteTexts = {
     pending: "Your account is under review.", rejected: "Your account needs a correction.", seeStatus: "See status",
     search: "Search", loadMore: "Load more posts", noResults: "No posts match that search.",
   },
+  group: {
+    back: "Back to the community", join: "Join the group", leave: "Leave the group", post: "Post", members: "Members", admin: "Admin",
+    joinHint: "Join the group to see its posts and take part.", empty: "No posts in this group yet. Share the first one!",
+    share: "Share something with the group", notFound: "We couldn't find this group",
+  },
   auth: {
     tagline: "A community of women in STEM at the Universidad Autónoma de Baja California",
     join: "Join the constellation", stepOf: "Step {n} of 4",
@@ -170,6 +175,20 @@ const site: SiteTexts = {
     saveTitle: "Save your result", saveText: "Sign up or log in and you'll find it on your profile.",
     othersTitle: "More {area} careers", noResult: "You don't have a result yet", noResultText: "Take the quiz to see which STEM field fits you.",
     listen: "Listen", stop: "Stop",
+  },
+  error: {
+    ok: "Got it", close: "Close",
+    offline: { title: "The connection dropped", text: "We couldn't save your change. Check your internet and try again." },
+    session: { title: "Your session ended", text: "Log in again to continue. If you were writing something, copy it before you leave." },
+    forbidden: { title: "You don't have permission to do this", text: "Your account can't make this change. If you think that's a mistake, contact the admin team." },
+    gone: { title: "This isn't here anymore", text: "Someone deleted it while you were looking. Refresh the page to see the latest." },
+    full: { title: "There are no spots left", text: "The last spot was taken. If someone cancels, it will open again." },
+    closed: { title: "This is closed", text: "It ended or stopped taking sign-ups and requests." },
+    conflict: { title: "This changed while you were looking", text: "Refresh the page to see the latest, then try again." },
+    invalid: { title: "Something needs a correction", text: "Check what you wrote and try again." },
+    upload: { title: "The file didn't upload", text: "Check your connection and choose it again." },
+    server: { title: "Something failed on our side", text: "Your change wasn't saved. Try again in a moment." },
+    page: { title: "We couldn't show this", text: "Try again in a moment.", offline: "Check your internet and try again." },
   },
   notFound: {
     title: "This star drifted off the map",

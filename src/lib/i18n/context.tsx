@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { createContext, useContext, useEffect, useCallback, useSyncExternalStore, ReactNode } from "react";
 import en from "./locales/en";
 import es from "./locales/es";
 
@@ -31,21 +31,27 @@ const I18nContext = createContext<I18nContextType | null>(null);
 
 const STORAGE_KEY = "sheships-locale";
 
+const listeners = new Set<() => void>();
+function subscribe(onChange: () => void) {
+  listeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    listeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+const readLocale = (): Locale => (localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "es");
+
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("es");
+  const locale = useSyncExternalStore<Locale>(subscribe, readLocale, () => "es");
 
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY) as Locale | null;
-    if (saved && (saved === "en" || saved === "es")) {
-      setLocaleState(saved);
-      document.documentElement.lang = saved;
-    }
-  }, []);
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   const setLocale = useCallback((newLocale: Locale) => {
-    setLocaleState(newLocale);
     localStorage.setItem(STORAGE_KEY, newLocale);
-    document.documentElement.lang = newLocale;
+    listeners.forEach((notify) => notify());
   }, []);
 
   const t = useCallback(

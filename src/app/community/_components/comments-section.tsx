@@ -15,17 +15,21 @@ import {
 import { timeAgo, CommentData } from "./helpers";
 import { UserAvatar } from "./user-avatar";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { ItemsSkeleton } from "@/components/ds/skeleton";
+import { api } from "@/lib/api-client";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 
 interface CommentsSectionProps {
   apiBase: string;
-  onCommentAdded?: () => void;
+  onCountChange?: (delta: 1 | -1) => void;
 }
 
-export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProps) {
+export function CommentsSection({ apiBase, onCountChange }: CommentsSectionProps) {
   const { t, locale } = useI18n();
+  const showError = useErrorDialog();
   const { data: session } = useSession();
-  const [comments, setComments] = useState<CommentData[]>([]);
+  const [comments, setComments] = useState<CommentData[] | null | undefined>(); // undefined: cargando, null: no se pudo cargar
   const [newComment, setNewComment] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -37,10 +41,8 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState("");
 
-  const fetchComments = useCallback(async () => {
-    const res = await fetch(`${apiBase}/comments`);
-    const data = await res.json();
-    if (data.data) setComments(data.data);
+  const fetchComments = useCallback(() => {
+    api<CommentData[]>(`${apiBase}/comments`).then((r) => setComments((prev) => r.data ?? prev ?? null));
   }, [apiBase]);
 
   useEffect(() => {
@@ -51,22 +53,12 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
     e.preventDefault();
     if (!newComment.trim()) return;
     setSubmitting(true);
-    try {
-      const res = await fetch(`${apiBase}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: newComment }),
-      });
-      if (res.ok) {
-        setNewComment("");
-        fetchComments();
-        onCommentAdded?.();
-      }
-    } catch {
-      // ignore
-    } finally {
-      setSubmitting(false);
-    }
+    const res = await api(`${apiBase}/comments`, "POST", { content: newComment });
+    setSubmitting(false);
+    if (!res.ok) return showError(res);
+    setNewComment("");
+    fetchComments();
+    onCountChange?.(1);
   };
 
   const startEdit = (c: CommentData) => {
@@ -89,45 +81,24 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
     }
     setSavingId(id);
     setActionError("");
-    try {
-      const res = await fetch(`${apiBase}/comments/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: editContent }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setActionError(data.error || t("comments.saveError"));
-        return;
-      }
-      setComments((prev) =>
-        prev.map((c) => (c.id === id ? { ...c, content: data.data.content } : c))
-      );
-      setEditingId(null);
-      setEditContent("");
-    } catch {
-      setActionError(t("comments.saveError"));
-    } finally {
-      setSavingId(null);
-    }
+    const res = await api<CommentData>(`${apiBase}/comments/${id}`, "PUT", { content: editContent });
+    setSavingId(null);
+    const saved = res.data;
+    if (!res.ok || !saved) return showError(res);
+    setComments((prev) => prev?.map((c) => (c.id === id ? { ...c, content: saved.content } : c)));
+    setEditingId(null);
+    setEditContent("");
   };
 
   const confirmDelete = async () => {
     if (!confirmId) return;
     setDeleting(true);
-    try {
-      const res = await fetch(`${apiBase}/comments/${confirmId}`, {
-        method: "DELETE",
-      });
-      if (res.ok) {
-        setComments((prev) => prev.filter((c) => c.id !== confirmId));
-      }
-    } catch {
-      // ignore
-    } finally {
-      setDeleting(false);
-      setConfirmId(null);
-    }
+    const res = await api(`${apiBase}/comments/${confirmId}`, "DELETE");
+    setDeleting(false);
+    setConfirmId(null);
+    if (!res.ok) return showError(res);
+    setComments((prev) => prev?.filter((c) => c.id !== confirmId));
+    onCountChange?.(-1);
   };
 
   if (!expanded) {
@@ -156,12 +127,19 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
         <p className="text-xs text-red-500 font-medium">{actionError}</p>
       )}
 
-      {comments.length === 0 && (
+      {comments === undefined && <ItemsSkeleton count={2} icon="h-7 w-7 rounded-full" lines={2} />}
+      {comments === null && (
+        <p className="text-sm text-ink-soft">
+          {t("site.common.loadError")}{" "}
+          <button type="button" onClick={() => { setComments(undefined); fetchComments(); }} className="font-semibold text-strong-purple hover:underline">{t("site.common.retry")}</button>
+        </p>
+      )}
+      {comments?.length === 0 && (
         <p className="text-sm text-ink-soft">{t("comments.none")}</p>
       )}
 
       <div className="space-y-2 max-h-60 overflow-y-auto">
-        {comments.map((c) => {
+        {comments?.map((c) => {
           const isOwner = session?.user?.id === c.author.id;
           const isEditing = editingId === c.id;
 
@@ -281,6 +259,7 @@ export function CommentsSection({ apiBase, onCommentAdded }: CommentsSectionProp
         <button
           type="submit"
           disabled={submitting || !newComment.trim()}
+          aria-label={t("comments.send")}
           className="px-2.5 py-1.5 rounded-lg bg-strong-purple text-white hover:bg-purple-hover transition disabled:opacity-50"
         >
           <Send size={14} />

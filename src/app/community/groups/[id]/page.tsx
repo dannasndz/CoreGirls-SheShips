@@ -1,305 +1,146 @@
 "use client";
 
-import { useSession } from "next-auth/react";
-import { useEffect, useState, useCallback, use } from "react";
+import { use, useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { ArrowLeft, Plus } from "lucide-react";
-import { PostData } from "../../_components/helpers";
-import { PostCard } from "../../_components/post-card";
+import { button, Card, Container, Notice, Tag } from "@/components/ds";
+import { GroupSkeleton, PostsSkeleton } from "@/components/ds/skeleton";
+import { LoadError } from "@/components/load-error";
+import { NotFoundView } from "@/components/not-found-view";
+import { api } from "@/lib/api-client";
+import { useErrorDialog } from "@/components/error-dialog";
+import { useI18n } from "@/lib/i18n";
+import type { PostData } from "../../_components/helpers";
 import { CreatePostForm } from "../../_components/create-post-form";
+import { PostCard } from "../../_components/post-card";
 import { UserAvatar } from "../../_components/user-avatar";
-
-interface GroupMember {
-  id: string;
-  role: string;
-  user: { id: string; username: string; avatarUrl?: string | null };
-}
 
 interface GroupDetail {
   id: string;
   name: string;
   description: string;
-  members: GroupMember[];
+  members: { id: string; role: string; user: { id: string; username: string; avatarUrl?: string | null } }[];
   _count: { members: number; posts: number };
 }
 
-export default function GroupPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id: groupId } = use(params);
-  const { data: session, status } = useSession();
+export default function GroupPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
+  const { t } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
+  const { data: session, status } = useSession();
   const [group, setGroup] = useState<GroupDetail | null>(null);
-  const [posts, setPosts] = useState<PostData[]>([]);
-  const [isMember, setIsMember] = useState(false);
-  const [showCreatePost, setShowCreatePost] = useState(false);
-  const [joining, setJoining] = useState(false);
-  const [loadingPosts, setLoadingPosts] = useState(true);
+  const [problem, setProblem] = useState<"missing" | "failed" | null>(null);
+  const [posts, setPosts] = useState<PostData[] | null | undefined>(); // undefined: cargando, null: no se pudo cargar
+  const [writing, setWriting] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  const fetchGroup = useCallback(async () => {
-    const res = await fetch(`/api/groups/${groupId}`);
-    const data = await res.json();
-    if (data.data) {
-      setGroup(data.data);
-    }
-  }, [groupId]);
+  const load = useCallback(() => api<GroupDetail>(`/api/groups/${id}`).then((r) => {
+    setProblem(r.ok ? null : r.status === 404 ? "missing" : "failed");
+    if (r.data) setGroup(r.data);
+  }), [id]);
+  const loadPosts = useCallback(() => {
+    api<PostData[]>(`/api/groups/${id}/posts`).then((r) => setPosts(r.data));
+  }, [id]);
 
-  const fetchPosts = useCallback(async () => {
-    setLoadingPosts(true);
-    try {
-      const res = await fetch(`/api/groups/${groupId}/posts`);
-      const data = await res.json();
-      if (data.data) setPosts(data.data);
-    } catch {
-      // ignore
-    } finally {
-      setLoadingPosts(false);
-    }
-  }, [groupId]);
-
-  // Derive isMember from group + session instead of setting it in fetchGroup
-  useEffect(() => {
-    if (group && session) {
-      setIsMember(
-        group.members.some((m) => m.user.id === session.user.id)
-      );
-    }
-  }, [group, session]);
+  const isMember = Boolean(session && group?.members.some((m) => m.user.id === session.user.id));
 
   useEffect(() => {
-    if (status === "unauthenticated") router.replace(`/login?next=/community/groups/${groupId}`);
-  }, [status, router, groupId]);
-
+    if (status === "unauthenticated") router.replace(`/login?next=/community/groups/${id}`);
+    if (status === "authenticated") load();
+  }, [status, router, id, load]);
   useEffect(() => {
-    if (status === "authenticated") {
-      fetchGroup();
-      fetchPosts();
-    }
-  }, [status, fetchGroup, fetchPosts]);
+    if (isMember) loadPosts();
+  }, [isMember, loadPosts]);
 
-  const handleJoin = async () => {
-    setJoining(true);
-    try {
-      await fetch(`/api/groups/${groupId}/join`, { method: "POST" });
-      fetchGroup();
-    } catch {
-      // ignore
-    } finally {
-      setJoining(false);
-    }
+  if (problem === "missing") return <NotFoundView title={t("site.group.notFound")} />;
+  if (!group) return problem ? <LoadError page onRetry={() => { setProblem(null); load(); }} /> : <GroupSkeleton />;
+
+  const toggleMembership = async () => {
+    setBusy(true);
+    const res = await api(`/api/groups/${id}/join`, "POST");
+    if (res.ok) await load();
+    else showError(res, toggleMembership);
+    setBusy(false);
   };
 
-  const handleLike = async (postId: string) => {
-    setPosts((prev) =>
-      prev.map((p) =>
-        p.id === postId
-          ? {
-              ...p,
-              likedByMe: !p.likedByMe,
-              _count: {
-                ...p._count,
-                likes: p.likedByMe
-                  ? p._count.likes - 1
-                  : p._count.likes + 1,
-              },
-            }
-          : p
-      )
-    );
-    try {
-      await fetch(`/api/groups/${groupId}/posts/${postId}/like`, {
-        method: "POST",
-      });
-    } catch {
-      fetchPosts();
+  const toggleLike = (postId: string) =>
+    setPosts((prev) => prev?.map((p) => p.id === postId
+      ? { ...p, likedByMe: !p.likedByMe, _count: { ...p._count, likes: p._count.likes + (p.likedByMe ? -1 : 1) } }
+      : p));
+  const like = async (postId: string) => {
+    toggleLike(postId);
+    const res = await api(`/api/groups/${id}/posts/${postId}/like`, "POST");
+    if (!res.ok) {
+      toggleLike(postId); // no se guardó: se regresa como estaba
+      showError(res, () => like(postId));
     }
   };
 
-  const handlePostDeleted = (postId: string) => {
-    setPosts((prev) => prev.filter((p) => p.id !== postId));
+  const publish = async (data: { title: string; content: string; categories: string[]; tags: string[] }) => {
+    const res = await api(`/api/groups/${id}/posts`, "POST", data);
+    if (res.ok) {
+      setWriting(false);
+      loadPosts();
+      load();
+    } else showError(res);
+    return res.ok;
   };
 
-  const handlePostUpdated = (updated: PostData) => {
-    setPosts((prev) =>
-      prev.map((p) => (p.id === updated.id ? { ...p, ...updated } : p))
-    );
-  };
-
-  const handleCreatePost = async (data: {
-    title: string;
-    content: string;
-    categories: string[];
-    tags: string[];
-  }) => {
-    try {
-      const res = await fetch(`/api/groups/${groupId}/posts`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-      });
-      if (res.ok) {
-        setShowCreatePost(false);
-        fetchPosts();
-        return true;
-      }
-    } catch {
-      // ignore
-    }
-    return false;
-  };
-
-  if (status === "loading" || (!group && session)) {
-    return (
-      <div className="min-h-screen bg-cream flex items-center justify-center">
-        <div className="text-girly-purple text-lg font-medium animate-pulse">
-          Loading...
-        </div>
-      </div>
-    );
-  }
+  const { members, posts: postCount } = group._count;
 
   return (
-    <div className="min-h-screen bg-cream">
-      {session && group && (
-        <div className="max-w-5xl mx-auto p-4 sm:p-6">
-          {/* Header */}
-          <div className="rounded-2xl bg-white border border-line p-4 sm:p-6 shadow-sm mb-6">
-            <div className="flex flex-col sm:flex-row items-start gap-4">
-              <div className="flex items-center gap-3 flex-1 min-w-0">
-                <Link
-                  href="/community"
-                  className="text-dark-purple/50 hover:text-girly-purple transition shrink-0"
-                >
-                  <ArrowLeft size={20} />
-                </Link>
-                <div className="min-w-0">
-                  <h1 className="text-xl sm:text-2xl font-bold text-dark-purple font-[family-name:var(--font-bricolage)] truncate">
-                    {group.name}
-                  </h1>
-                  {group.description && (
-                    <p className="text-sm text-dark-purple/60 mt-1">
-                      {group.description}
-                    </p>
-                  )}
-                  <p className="text-xs text-dark-purple/40 mt-1">
-                    {group._count.members} member
-                    {group._count.members !== 1 && "s"} &middot;{" "}
-                    {group._count.posts} post
-                    {group._count.posts !== 1 && "s"}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-2 shrink-0 self-start">
-                <button
-                  onClick={handleJoin}
-                  disabled={joining}
-                  className={`px-4 py-2 rounded-full text-sm font-semibold transition ${
-                    isMember
-                      ? "border-2 border-line text-dark-purple/60 hover:border-hot-pink hover:text-hot-pink"
-                      : "bg-strong-purple text-white hover:bg-purple-hover"
-                  }`}
-                >
-                  {joining
-                    ? "..."
-                    : isMember
-                      ? "Leave Group"
-                      : "Join Group"}
-                </button>
-                {isMember && (
-                  <button
-                    onClick={() => setShowCreatePost(!showCreatePost)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-full border-2 border-girly-purple text-girly-purple font-semibold text-sm hover:bg-girly-purple hover:text-white transition"
-                  >
-                    <Plus size={16} />
-                    Post
-                  </button>
-                )}
-              </div>
-            </div>
+    <main className="min-h-[80vh] bg-cream py-8">
+      <Container className="max-w-5xl">
+        <Link href="/community" className="mb-4 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-strong-purple hover:underline">
+          <ArrowLeft size={16} aria-hidden /> {t("site.group.back")}
+        </Link>
+        <Card className="mb-6 flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1 basis-72">
+            <h1 className="break-words text-3xl font-bold text-dark-purple">{group.name}</h1>
+            {group.description && <p className="mt-2 text-lg text-dark-purple">{group.description}</p>}
+            <p className="mt-2 text-sm text-ink-soft">
+              {members} {t(members === 1 ? "community.member" : "community.members")}, {postCount} {t(postCount === 1 ? "community.post" : "community.posts")}
+            </p>
           </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-[1fr_240px] gap-6">
-            {/* Posts Feed */}
-            <div className="space-y-5">
-              {showCreatePost && isMember && (
-                <CreatePostForm
-                  onSubmit={handleCreatePost}
-                  onCancel={() => setShowCreatePost(false)}
-                  placeholder="Share with the group..."
-                />
-              )}
-
-              {!isMember && (
-                <div className="rounded-2xl bg-white border border-line p-6 shadow-sm text-center">
-                  <p className="text-dark-purple/50 text-sm">
-                    Join this group to see posts and participate in discussions.
-                  </p>
-                </div>
-              )}
-
-              {isMember && loadingPosts && (
-                <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
-                  <p className="text-girly-purple text-sm font-medium animate-pulse">
-                    Loading posts...
-                  </p>
-                </div>
-              )}
-
-              {isMember && !loadingPosts && posts.length === 0 && (
-                <div className="rounded-2xl bg-white border border-line p-8 shadow-sm text-center">
-                  <p className="text-dark-purple/50 text-sm">
-                    No posts in this group yet. Be the first!
-                  </p>
-                </div>
-              )}
-
-              {isMember &&
-                posts.map((post) => (
-                  <PostCard
-                    key={post.id}
-                    post={post}
-                    onLike={handleLike}
-                    commentsApiBase={`/api/groups/${groupId}/posts/${post.id}`}
-                    onDeleted={handlePostDeleted}
-                    onUpdated={handlePostUpdated}
-                  />
-                ))}
-            </div>
-
-            {/* Members Sidebar */}
-            <aside>
-              <div className="rounded-2xl bg-white border border-line p-4 shadow-sm">
-                <h3 className="text-sm font-bold text-girly-purple mb-3 font-[family-name:var(--font-bricolage)]">
-                  Members ({group._count.members})
-                </h3>
-                <ul className="space-y-2">
-                  {group.members.map((m) => (
-                    <li key={m.id} className="flex items-center gap-2">
-                      <UserAvatar user={m.user} size={28} />
-                      <div className="flex-1 min-w-0">
-                        <Link
-                          href={`/profile/${m.user.id}`}
-                          className="block text-sm text-dark-purple truncate hover:text-girly-purple hover:underline transition"
-                        >
-                          {m.user.username}
-                        </Link>
-                      </div>
-                      {m.role === "admin" && (
-                        <span className="text-[10px] font-semibold text-girly-purple bg-girly-purple/10 px-1.5 py-0.5 rounded-full">
-                          Admin
-                        </span>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </aside>
+          <div className="flex flex-wrap gap-2">
+            {isMember && <button onClick={() => setWriting(true)} className={button("primary")}><Plus size={18} aria-hidden /> {t("site.group.post")}</button>}
+            <button onClick={toggleMembership} disabled={busy} className={button(isMember ? "ghost" : "primary")}>{t(isMember ? "site.group.leave" : "site.group.join")}</button>
           </div>
+        </Card>
+
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_260px]">
+          <section className="min-w-0 space-y-5">
+            {!isMember ? <Notice>{t("site.group.joinHint")}</Notice>
+              : posts === undefined ? <PostsSkeleton count={2} />
+              : posts === null ? <LoadError onRetry={() => { setPosts(undefined); loadPosts(); }} />
+              : posts.length === 0 ? <Notice>{t("site.group.empty")}</Notice>
+              : posts.map((post) => (
+                <PostCard key={post.id} post={post} onLike={like} commentsApiBase={`/api/groups/${id}/posts/${post.id}`}
+                  onDeleted={(postId) => { setPosts((prev) => prev?.filter((p) => p.id !== postId)); load(); }}
+                  onUpdated={(updated) => setPosts((prev) => prev?.map((p) => (p.id === updated.id ? { ...p, ...updated } : p)))} />
+              ))}
+          </section>
+
+          <Card>
+            <h2 className="mb-3 text-lg font-bold text-dark-purple">{t("site.group.members")}</h2>
+            <ul className="space-y-3">
+              {group.members.map((m) => (
+                <li key={m.id} className="flex items-center gap-3">
+                  <UserAvatar user={m.user} size={32} />
+                  <div className="min-w-0 flex-1">
+                    <Link href={`/profile/${m.user.id}`} className="block truncate text-dark-purple hover:text-strong-purple hover:underline">{m.user.username}</Link>
+                    {m.role === "admin" && <Tag>{t("site.group.admin")}</Tag>}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
-      )}
-    </div>
+      </Container>
+      {writing && <CreatePostForm onSubmit={publish} onCancel={() => setWriting(false)} placeholder={t("site.group.share")} />}
+    </main>
   );
 }

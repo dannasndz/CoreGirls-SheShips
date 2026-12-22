@@ -1,4 +1,5 @@
 // Filtrado de eventos (RF de filtros). Módulo puro y testeable.
+import { localDay } from "./local-time";
 
 export const EVENT_MODALITY_FILTERS = [
   "in-person",
@@ -44,12 +45,9 @@ export function isCancelled(event: FilterableEvent): boolean {
 }
 
 export function isPast(event: FilterableEvent, now: Date = new Date()): boolean {
-  const day = toDay(event.date);
-  if (!day) return false;
-  // Considera "pasado" solo después de que termina el día del evento.
-  const endOfDay = new Date(day);
-  endOfDay.setHours(23, 59, 59, 999);
-  return endOfDay.getTime() < now.getTime();
+  if (!toDay(event.date)) return false;
+  // Considera "pasado" solo después de que termina el día del evento en Baja California.
+  return event.date.slice(0, 10) < localDay(now);
 }
 
 export function matchesEventFilters(

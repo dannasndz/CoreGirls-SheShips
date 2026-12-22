@@ -1,3 +1,4 @@
+import { hasStarted } from "./local-time";
 // Reglas de negocio para eventos (RF-20 a RF-24).
 // Módulo puro (sin dependencias de Prisma/Next) para poder probarlo aislado.
 
@@ -283,11 +284,7 @@ export function validateEventInput(input: EventInput): EventValidationResult {
     if (participantsLimit === null) return fail("cupo_invalid");
 
     // No se puede publicar un evento con fecha/hora en el pasado.
-    const dateStr = date.toISOString().slice(0, 10);
-    const start = new Date(`${dateStr}T${hour || "00:00"}:00`);
-    if (!isNaN(start.getTime()) && start.getTime() < Date.now()) {
-      return fail("fecha_pasada");
-    }
+    if (hasStarted(date.toISOString().slice(0, 10), hour)) return fail("fecha_pasada");
   }
 
   return {

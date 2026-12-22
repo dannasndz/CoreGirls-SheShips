@@ -21,6 +21,8 @@ import { ProjectData, formatProjectDate } from "@/app/community/_components/help
 import { UserAvatar } from "@/app/community/_components/user-avatar";
 import { canManageProject } from "@/lib/projects-validation";
 import { useI18n } from "@/lib/i18n";
+import { localDay } from "@/lib/local-time";
+import { projectEstado } from "@/lib/projects-validation";
 
 interface ProjectDetailProps {
   project: ProjectData;
@@ -35,14 +37,6 @@ interface ProjectDetailProps {
   ) => Promise<void>;
   currentUserType?: string;
   currentUserId?: string;
-}
-
-function isPastDate(value: string | null | undefined): boolean {
-  if (!value) return false;
-  const parts = value.slice(0, 10).split("-").map(Number);
-  const [y, m, d] = parts;
-  if (!y || !m || !d) return false;
-  return Date.now() > new Date(y, m - 1, d, 23, 59, 59).getTime();
 }
 
 export function ProjectDetail({
@@ -78,8 +72,8 @@ export function ProjectDetail({
     setBusy(null);
   };
 
-  const estadoLabel =
-    t(`projects.estados.${project.estado}`) || project.estado;
+  const estado = projectEstado(project.estado);
+  const estadoLabel = t(`projects.estados.${estado}`);
   const modalidadLabel = project.modalidad
     ? t(`projects.modalidades.${project.modalidad}`) || project.modalidad
     : null;
@@ -92,8 +86,8 @@ export function ProjectDetail({
   const accepted = project.acceptedCount ?? 0;
   const isFull =
     project.cupoMaximo != null && accepted >= project.cupoMaximo;
-  const isClosed = project.estado === "cerrado";
-  const deadlinePassed = isPastDate(project.fechaFin);
+  const isClosed = estado === "cerrado";
+  const deadlinePassed = project.fechaFin != null && project.fechaFin.slice(0, 10) < localDay();
   const canRequest = !isManager && !isClosed && !isFull && !deadlinePassed;
 
   return (
@@ -106,7 +100,7 @@ export function ProjectDetail({
             </h2>
             <span
               className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                estadoStyles[project.estado] ??
+                estadoStyles[estado] ??
                 "bg-girly-purple/10 text-girly-purple"
               }`}
             >

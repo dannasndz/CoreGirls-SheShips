@@ -12,6 +12,7 @@ import { PasswordInput } from "@/components/password-input";
 import { isValidEmail, isValidPassword, isValidUsername } from "@/lib/account";
 import { api } from "@/lib/api-client";
 import { AREAS, CAMPUSES } from "@/lib/referentes";
+import { useErrorDialog } from "@/components/error-dialog";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -50,6 +51,7 @@ function validate(f: Form, step: number): Errors {
 
 export default function RegisterPage() {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
   const goBack = useGoBack();
   const { status } = useSession();
@@ -99,12 +101,12 @@ export default function RegisterPage() {
       if (res.status === 409) {
         setStep(1);
         setErrors(res.error?.startsWith("Email") ? { email: "emailTaken" } : { username: "usernameTaken" });
-      } else setErrors({ form: "generic" });
+      } else showError(res);
       return;
     }
-    const login = await signIn("credentials", { email, password: form.password, redirect: false });
+    const login = await signIn("credentials", { email, password: form.password, redirect: false }).catch(() => null);
     setSaving(false);
-    if (login?.error) router.push("/login?next=/register/status&created=1");
+    if (!login || login.error) router.push("/login?next=/register/status&created=1");
     else setStep(3);
   };
 
@@ -191,7 +193,6 @@ export default function RegisterPage() {
             </>
           )}
 
-          {errors.form && <p role="alert" className="font-semibold text-danger">{t(`site.auth.err.${errors.form}`)}</p>}
           <div className="flex justify-end pt-2">
             <button type="submit" disabled={saving} className={button("primary")}>
               {step < 2 ? t("site.common.continue") : saving ? t("site.auth.creating") : t("site.auth.createAccount")}

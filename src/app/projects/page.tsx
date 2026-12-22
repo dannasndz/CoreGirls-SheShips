@@ -9,7 +9,10 @@ import { ProjectCard } from "@/components/project-card";
 import { CreateProjectModal } from "@/app/community/_components/create-project-modal";
 import type { ProjectData } from "@/app/community/_components/helpers";
 import { api } from "@/lib/api-client";
-import { canCreateProject } from "@/lib/projects-validation";
+import { canCreateProject, projectEstado } from "@/lib/projects-validation";
+import { ProjectCardsSkeleton } from "@/components/ds/skeleton";
+import { useErrorDialog } from "@/components/error-dialog";
+import { LoadError } from "@/components/load-error";
 import { useI18n } from "@/lib/i18n";
 import { ProjectDetail } from "./_components/project-detail";
 
@@ -17,6 +20,7 @@ const FILTERS = [["", "events.any"], ["abierto", "projects.open"], ["en_progreso
 
 function Projects() {
   const { t } = useI18n();
+  const showError = useErrorDialog();
   const router = useRouter();
   const openId = useSearchParams().get("p");
   const { data: session, status: auth } = useSession();
@@ -24,7 +28,6 @@ function Projects() {
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState("");
   const [form, setForm] = useState<{ edit: ProjectData | null } | null>(null);
-  const [actionError, setActionError] = useState(false);
 
   const load = useCallback(() => {
     api<ProjectData[]>("/api/projects").then((r) => {
@@ -44,15 +47,15 @@ function Projects() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, form, close]);
 
-  const act = (path: string, method = "POST", body?: unknown) => async () => {
+  const act = (path: string, method = "POST", body?: unknown) => async function run() {
     if (!session) return router.push(`/login?next=${encodeURIComponent(`/projects${openId ? `?p=${openId}` : ""}`)}`);
     const res = await api(path, method, body);
-    setActionError(!res.ok);
+    if (!res.ok) showError(res, run);
     load();
   };
 
   const user = session?.user;
-  const shown = (projects ?? []).filter((p) => !filter || p.estado === filter || (filter === "cerrado" && p.estado === "concluido"));
+  const shown = (projects ?? []).filter((p) => !filter || projectEstado(p.estado) === filter);
 
   return (
     <main className="min-h-[80vh] bg-cream py-8 sm:py-12">
@@ -69,11 +72,10 @@ function Projects() {
           ))}
         </div>
 
-        {actionError && !open && <p role="alert" className="mb-4 font-semibold text-danger">{t("site.common.actionError")}</p>}
         {failed ? (
-          <Notice action={<button onClick={load} className={button("secondary")}>{t("site.common.retry")}</button>}>{t("site.common.loadError")}</Notice>
+          <LoadError onRetry={() => { setFailed(false); load(); }} />
         ) : !projects ? (
-          <p className="text-ink-soft">{t("site.common.loading")}</p>
+          <ProjectCardsSkeleton />
         ) : shown.length === 0 ? (
           <Notice>{t("site.projects.empty")}</Notice>
         ) : (
@@ -107,7 +109,6 @@ function Projects() {
               onCancelRequest={act(`/api/projects/${open.id}/request`, "DELETE")}
               onDecideRequest={(projectId, requestId, estado) => act(`/api/projects/${projectId}/requests/${requestId}`, "PUT", { estado })()}
             />
-            {actionError && <p role="alert" className="mt-4 text-sm font-semibold text-danger">{t("site.common.actionError")}</p>}
           </div>
         </div>
       )}
@@ -119,5 +120,5 @@ function Projects() {
 }
 
 export default function ProjectsPage() {
-  return <Suspense><Projects /></Suspense>;
+  return <Suspense fallback={<main className="min-h-[80vh] bg-cream py-8 sm:py-12"><Container><ProjectCardsSkeleton /></Container></main>}><Projects /></Suspense>;
 }

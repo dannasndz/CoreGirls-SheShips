@@ -1,3 +1,5 @@
+import { localDay } from "./local-time";
+
 export type PracticeDateError =
   | "future_start"
   | "future_end"
@@ -18,7 +20,7 @@ export function validatePracticeDates(
   startDate: Date,
   endDate?: Date | null
 ): PracticeDateError | null {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = localDay();
   const start = startDate.toISOString().slice(0, 10);
 
   if (start > today) return "future_start";

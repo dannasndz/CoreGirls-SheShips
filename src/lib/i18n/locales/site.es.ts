@@ -77,6 +77,11 @@ const site = {
     pending: "Tu cuenta está en revisión.", rejected: "Tu cuenta necesita una corrección.", seeStatus: "Ver estado",
     search: "Buscar", loadMore: "Cargar más publicaciones", noResults: "No encontramos publicaciones con esa búsqueda.",
   },
+  group: {
+    back: "Volver a la comunidad", join: "Unirme al grupo", leave: "Salir del grupo", post: "Publicar", members: "Integrantes", admin: "Administradora",
+    joinHint: "Únete al grupo para ver las publicaciones y participar.", empty: "Aún no hay publicaciones en este grupo. ¡Comparte la primera!",
+    share: "Comparte algo con el grupo", notFound: "No encontramos este grupo",
+  },
   auth: {
     tagline: "Comunidad de mujeres en STEM de la Universidad Autónoma de Baja California",
     join: "Súmate a la constelación", stepOf: "Paso {n} de 4",
@@ -169,6 +174,20 @@ const site = {
     saveTitle: "Guarda tu resultado", saveText: "Crea tu cuenta o inicia sesión y lo encontrarás en tu perfil.",
     othersTitle: "Más carreras de {area}", noResult: "Todavía no tienes un resultado", noResultText: "Responde el quiz para ver qué área STEM va contigo.",
     listen: "Escuchar", stop: "Detener",
+  },
+  error: {
+    ok: "Entendido", close: "Cerrar",
+    offline: { title: "Se perdió la conexión", text: "No pudimos guardar el cambio. Revisa tu internet e inténtalo de nuevo." },
+    session: { title: "Tu sesión terminó", text: "Inicia sesión otra vez para continuar. Si estabas escribiendo, copia tu texto antes de salir." },
+    forbidden: { title: "No tienes permiso para hacer esto", text: "Tu cuenta no puede hacer este cambio. Si crees que es un error, escribe al equipo de administración." },
+    gone: { title: "Esto ya no está aquí", text: "Alguien lo eliminó mientras lo veías. Actualiza la página para ver lo más reciente." },
+    full: { title: "Ya no hay lugares", text: "Se ocupó el último lugar. Si alguien cancela, volverá a abrirse." },
+    closed: { title: "Ya cerró", text: "Ya terminó o dejó de aceptar inscripciones y solicitudes." },
+    conflict: { title: "Esto cambió mientras lo veías", text: "Actualiza la página para ver lo más reciente e inténtalo de nuevo." },
+    invalid: { title: "Hay un dato por corregir", text: "Revisa lo que escribiste e inténtalo de nuevo." },
+    upload: { title: "El archivo no se subió", text: "Revisa tu conexión y vuelve a elegirlo." },
+    server: { title: "Algo falló de nuestro lado", text: "No se guardó el cambio. Inténtalo de nuevo en un momento." },
+    page: { title: "No pudimos mostrar esto", text: "Inténtalo de nuevo en un momento.", offline: "Revisa tu internet e inténtalo de nuevo." },
   },
   notFound: {
     title: "Esta estrella se salió del mapa",
